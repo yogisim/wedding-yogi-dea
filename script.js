@@ -58,7 +58,6 @@ const SUPABASE_TABLE = 'wishes';
 function supabaseHeaders(extra = {}) {
   return {
     apikey: SUPABASE_PUBLISHABLE_KEY,
-    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
     'Content-Type': 'application/json',
     ...extra
   };
