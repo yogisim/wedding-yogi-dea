@@ -52,7 +52,7 @@ const guestbookKey = 'yogiDeaGuestbookV1';
 // Supabase configuration.
 // Never put a Supabase Secret Key in this public browser file.
 const SUPABASE_URL = 'https://ysqvgcghpumcwxgjkuaq.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_secret_flTs9SfjbatL4pU0a0qDDw_rBdwYLz6';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_wPPFSc58cFqi_V7_baz1Tw_ESzI3Q8y'; 
 const SUPABASE_TABLE = 'wishes';
 
 function supabaseHeaders(extra = {}) {
