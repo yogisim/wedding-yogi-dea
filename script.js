@@ -49,7 +49,22 @@ tick(); setInterval(tick,1000);
 
 const guestbookKey = 'yogiDeaGuestbookV1';
 
-function loadGuestbook() {
+// Supabase configuration.
+// Never put a Supabase Secret Key in this public browser file.
+const SUPABASE_URL = 'https://ysqvgcghpumcwxgjkuaq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_secret_flTs9SfjbatL4pU0a0qDDw_rBdwYLz6';
+const SUPABASE_TABLE = 'wishes';
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+    Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+function loadLocalGuestbook() {
   try {
     return JSON.parse(localStorage.getItem(guestbookKey) || '[]');
   } catch (err) {
@@ -57,15 +72,21 @@ function loadGuestbook() {
   }
 }
 
-function saveGuestbook(items) {
-  localStorage.setItem(guestbookKey, JSON.stringify(items));
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, ch => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    "'":'&#39;',
+    '"':'&quot;'
+  }[ch]));
 }
 
-function renderGuestbook() {
+function drawGuestbook(items) {
   const list = $('#guestbookList');
   const empty = $('#guestbookEmpty');
   if (!list || !empty) return;
-  const items = loadGuestbook();
+
   list.innerHTML = items.map(item => `
     <article class="guest-message">
       <div class="guest-message-quote">“${escapeHtml(item.message)}”</div>
@@ -75,11 +96,95 @@ function renderGuestbook() {
       </div>
     </article>
   `).join('');
+
   empty.hidden = items.length > 0;
 }
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+async function loadGuestbookOnline() {
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,name,attendance,persons,message,created_at&order=created_at.desc&limit=30`,
+    { headers: supabaseHeaders() }
+  );
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Supabase read failed (${response.status}): ${detail}`);
+  }
+
+  return response.json();
+}
+
+async function saveGuestbookOnline(item) {
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`,
+    {
+      method: 'POST',
+      headers: supabaseHeaders({ Prefer: 'return=representation' }),
+      body: JSON.stringify(item)
+    }
+  );
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Supabase insert failed (${response.status}): ${detail}`);
+  }
+
+  return response.json();
+}
+
+async function renderGuestbook() {
+  const empty = $('#guestbookEmpty');
+
+  try {
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = 'Loading wishes...';
+    }
+
+    const items = await loadGuestbookOnline();
+    drawGuestbook(items);
+
+    if (empty && !items.length) {
+      empty.textContent = 'No wishes yet. Be the first to leave a message.';
+    }
+  } catch (err) {
+    console.error(err);
+
+    const localItems = loadLocalGuestbook();
+    drawGuestbook(localItems);
+
+    if (empty && !localItems.length) {
+      empty.hidden = false;
+      empty.textContent = 'Wishes could not be loaded. Please try again later.';
+    }
+  }
+}
+
+async function migrateOldLocalGuestbook() {
+  const migrationKey = `${guestbookKey}MigratedToSupabaseV1`;
+  if (localStorage.getItem(migrationKey) === '1') return;
+
+  const oldItems = loadLocalGuestbook();
+  if (!oldItems.length) {
+    localStorage.setItem(migrationKey, '1');
+    return;
+  }
+
+  try {
+    for (const item of oldItems) {
+      await saveGuestbookOnline({
+        name: item.name || 'Guest',
+        attendance: item.attendance || 'Not specified',
+        persons: item.persons || '',
+        message: item.message || 'With love and best wishes.'
+      });
+    }
+
+    localStorage.setItem(migrationKey, '1');
+    await renderGuestbook();
+  } catch (err) {
+    console.error('Could not migrate old local wishes:', err);
+  }
 }
 
 const rsvpForm = $('#rsvpForm');
@@ -95,27 +200,47 @@ if (rsvpForm) {
   };
 
   rsvpForm.addEventListener('input', syncLivePreview);
-  rsvpForm.addEventListener('submit', e => {
+
+  rsvpForm.addEventListener('submit', async e => {
     e.preventDefault();
+
+    const submitButton = rsvpForm.querySelector('[type="submit"]');
+    const formMessage = $('#formMessage');
     const data = new FormData(rsvpForm);
+
     const item = {
       name: data.get('name')?.trim() || 'Guest',
       attendance: data.get('attendance') || 'Not specified',
       persons: data.get('persons') || '',
       message: data.get('message')?.trim() || 'With love and best wishes.'
     };
-    const items = loadGuestbook();
-    items.unshift(item);
-    saveGuestbook(items.slice(0, 30));
-    $('#formMessage').textContent = `Thank you, ${item.name}. Your RSVP and wishes have been added to this guestbook.`;
-    rsvpForm.reset();
-    syncLivePreview();
-    renderGuestbook();
-    document.querySelector('.guestbook')?.scrollIntoView({behavior:'smooth', block:'start'});
+
+    if (submitButton) submitButton.disabled = true;
+    if (formMessage) formMessage.textContent = 'Sending your RSVP and wishes...';
+
+    try {
+      await saveGuestbookOnline(item);
+
+      if (formMessage) {
+        formMessage.textContent = `Thank you, ${item.name}. Your RSVP and wishes have been added to this guestbook.`;
+      }
+
+      rsvpForm.reset();
+      syncLivePreview();
+      await renderGuestbook();
+      document.querySelector('.guestbook')?.scrollIntoView({ behavior:'smooth', block:'start' });
+    } catch (err) {
+      console.error(err);
+      if (formMessage) {
+        formMessage.textContent = 'Sorry, your message could not be saved. Please try again.';
+      }
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
 }
 
-renderGuestbook();
+renderGuestbook().then(migrateOldLocalGuestbook);
 
 soundBtn.addEventListener('click', async () => {
   if (music.paused) {
