@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0807" />
+  <title>Yogi & Dea — Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italiana&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <audio id="bgMusic" preload="metadata" loop>
+    <source src="assets/audio/forever-and-ever-and-always.mp3" type="audio/mpeg">
+  </audio>
+  <button class="sound-btn" id="soundBtn" aria-label="Play or pause background music" aria-pressed="false">♪</button>
+
+  <section class="cover" id="cover">
+    <img src="assets/images/DSC02781.webp" class="cover-media" alt="Yogi dan Dea" />
+    <div class="cover-overlay"></div>
+    <div class="cover-frame" aria-hidden="true"></div>
+    <div class="cover-ornament ornament-top" aria-hidden="true">✦</div>
+    <div class="cover-ornament ornament-bottom" aria-hidden="true">✦</div>
+    <div class="cover-content reveal visible">
+      <div class="cover-kicker">A Celebration of Love</div>
+      <div class="monogram">Y<span>&</span>D</div>
+      <p class="eyebrow">The Wedding of</p>
+      <h1>Yogi <span>&</span> Dea</h1>
+      <div class="cover-date">28 · 12 · 2026</div>
+      <div class="guest-box">
+        <small>Kepada Yth.</small>
+        <strong id="guestName">Guest</strong>
+      </div>
+      <button id="openInvitation" class="lux-btn"><span>✉</span> Buka Undangan</button>
+    </div>
+  </section>
+
+  <main id="invitation" class="locked">
+    <div class="fixed-video-bg" aria-hidden="true">
+      <video id="storyVideo" muted loop playsinline preload="metadata">
+        <source src="assets/video/opening-landscape.mp4" type="video/mp4">
+      </video>
+      <div class="fixed-video-shade"></div>
+      <div class="fixed-video-vignette"></div>
+    </div>
+
+    <section class="video-hero luxe-section opening-video-section">
+      <video id="openingVideo" class="opening-video-hero" muted playsinline preload="metadata" aria-label="Video pembuka Yogi dan Dea">
+        <source src="assets/video/opening-landscape.mp4" type="video/mp4">
+      </video>
+      <div class="opening-video-shade" aria-hidden="true"></div>
+      <div class="hero-frame" aria-hidden="true"></div>
+      <div class="section-inner center reveal hero-copy">
+        <p class="micro-label">WE WRITE THE STORY</p>
+        <h2 class="hero-name">Yogi <span>&</span> Dea</h2>
+        <p class="hero-date">Monday, 28 December 2026</p>
+        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
+        <blockquote class="video-poem">The sky may change, the seasons too,<br>
+          through every storm, my heart finds you.<br>
+          Through all weathers and changes, true,<br>
+          my favorite will always be you.</blockquote>
+      </div>
+    </section>
+
+    <section class="journey luxe-section">
+      <div class="section-inner reveal">
+        <header class="section-heading editorial-heading">
+          <span class="micro-label">OUR STORY</span>
+          <h2><i>Our</i> Journey</h2>
+          <p>Five chapters, one promise.</p>
+        </header>
+
+        <div class="timeline">
+          <article class="story-row left">
+            <div class="story-number">01</div>
+            <div class="story-media"><img src="assets/images/DSC04244.webp" alt="Yogi dan Dea di pantai" /></div>
+            <div class="story-copy">
+              <p class="story-date">November 2021 – January 2022</p>
+              <h3>Where It All Began</h3>
+              <p>We met in an online class, one of us as the teaching assistant. A thoughtful question about a presentation sparked our curiosity, even though we had never seen each other's faces. When the class and semester ended, our curiosity didn't. We met in person, and a simple dinner invitation became our weekly tradition.</p>
+            </div>
+          </article>
+
+          <article class="story-row right">
+            <div class="story-number">02</div>
+            <div class="story-media"><img src="assets/images/DSC04677.webp" alt="Yogi dan Dea berjalan bersama" /></div>
+            <div class="story-copy">
+              <p class="story-date">18 February 2022</p>
+              <h3>Becoming “Us”</h3>
+              <p>We began our relationship in February, which felt fast compared with how we first met. Yet there was a quiet sign we couldn't quite explain: a feeling that we would be lifelong friends, whatever came next.</p>
+            </div>
+          </article>
+
+          <article class="story-row left story-distance">
+            <div class="story-number">03</div>
+            <div class="story-media"><img src="assets/images/DSC04706.webp" alt="Yogi dan Dea bersama di pantai" /></div>
+            <div class="story-copy">
+              <p class="story-date">October 2022 – March 2026</p>
+              <h3>Love Across the Distance</h3>
+              <p>When our studies and work took us to different countries, we faced different time zones and different routines. The distance taught us to know each other more deeply, and before we realized it, we had grown stronger together.</p>
+            </div>
+          </article>
+
+          <article class="story-row right">
+            <div class="story-number">04</div>
+            <div class="story-media"><img src="assets/images/DSC04677.webp" alt="Yogi dan Dea bersama di pantai saat matahari terbenam" /></div>
+            <div class="story-copy">
+              <p class="story-date">March – June 2026</p>
+              <h3>With Our Families' Blessing</h3>
+              <p>In March, our families met, and we asked for her parents' blessing to marry. In June, our parents came together again to discuss our engagement and wedding plans.</p>
+            </div>
+          </article>
+
+          <article class="story-row left">
+            <div class="story-number">05</div>
+            <div class="story-media"><img src="assets/images/DSC04659.webp" alt="Yogi dan Dea" /></div>
+            <div class="story-copy">
+              <p class="story-date">19 December 2026</p>
+              <h3>Our Engagement</h3>
+              <p>We celebrated our engagement at the bride's family home.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cinematic-pause luxe-section" aria-label="A cinematic pause">
+      <div class="cinematic-pause-inner reveal">
+        <span class="micro-label">AND THEN, THERE WERE TWO</span>
+        <h2>One story.<br><i>Two hearts.</i></h2>
+        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
+        <p>From every season, every distance, and every change — we found our way to each other.</p>
+        <span class="cinematic-signature">Yogi &amp; Dea</span>
+      </div>
+    </section>
+
+    <section class="couple luxe-section couple-luxe">
+      <div class="section-inner reveal">
+        <header class="section-heading editorial-heading">
+          <span class="micro-label">TWO SOULS</span>
+          <h2><i>The</i> Couple</h2>
+        </header>
+
+        <div class="couple-grid">
+          <article class="portrait-card bride">
+            <div class="portrait-frame"></div>
+            <div class="vertical-title"><i>The</i> BRIDE</div>
+            <div class="portrait-slideshow">
+              <img src="assets/images/DSC03034.webp" class="portrait-slide traditional" alt="Mira Christin Haloho dengan busana adat" />
+              <img src="assets/images/bride_beach.webp" class="portrait-slide beach" alt="Mira Christin Haloho di pantai" />
+            </div>
+            <div class="portrait-copy">
+              <h3 class="portrait-name"><span class="script-label">Dea</span><span class="full-name">Mira Christin Haloho, S.Si.</span></h3>
+              <p>Putri dari Bapak A. Haloho dan Ibu E. Sinaga</p>
+            </div>
+          </article>
+
+          <article class="portrait-card groom">
+            <div class="portrait-frame"></div>
+            <div class="portrait-slideshow">
+              <img src="assets/images/DSC03060.webp" class="portrait-slide traditional" alt="Yogi Sahat Maruli Simanjuntak dengan busana adat" />
+              <img src="assets/images/groom_beach.webp" class="portrait-slide beach" alt="Yogi Sahat Maruli Simanjuntak di pantai" />
+            </div>
+            <div class="vertical-title"><i>The</i> GROOM</div>
+            <div class="portrait-copy">
+              <h3 class="portrait-name"><span class="script-label">Yogi</span><span class="full-name">Sahat Maruli Simanjuntak, Ph.D</span></h3>
+              <p>Putra dari Bapak W. Simanjuntak dan Ibu T. Nainggolan</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="countdown luxe-section countdown-luxe">
+      <div class="section-inner center reveal">
+        <span class="micro-label">COUNTING DOWN TO FOREVER</span>
+        <h2 class="countdown-heading"><i>Save</i> the Date</h2>
+        <div class="timer" id="timer">
+          <div><strong id="days">--</strong><span>Hari</span></div>
+          <div><strong id="hours">--</strong><span>Jam</span></div>
+          <div><strong id="minutes">--</strong><span>Menit</span></div>
+          <div><strong id="seconds">--</strong><span>Detik</span></div>
+        </div>
+        <p class="countdown-date">MONDAY · 28 DECEMBER · 2026</p>
+      </div>
+    </section>
+
+    <section class="events luxe-section events-luxe">
+      <div class="section-inner reveal">
+        <header class="section-heading editorial-heading">
+          <span class="micro-label">THE CELEBRATION</span>
+          <h2><i>Wedding</i> Schedule</h2>
+        </header>
+
+        <div class="events-stack">
+          <article class="event-combined">
+            <div class="event-hero-image"><img src="assets/images/DSC02789.webp" alt="Yogi dan Dea mengenakan busana adat" /></div>
+
+            <div class="event-section-block">
+              <p class="micro-label">HOLY MATRIMONY</p>
+              <h3>10.00 AM – 12.00 PM</h3>
+              <p>HKBP Perkembangan Sidikalang III</p>
+              <a href="https://www.google.com/maps/search/?api=1&query=HKBP%20Perkembangan%20Sidikalang%20III" target="_blank" rel="noopener" class="lux-btn small">⌖ Google Maps</a>
+            </div>
+
+            <div class="event-divider"><span></span><b>✦</b><span></span></div>
+
+            <div class="event-section-block">
+              <p class="micro-label">RECEPTION</p>
+              <h3>12.00 PM until end</h3>
+              <p>Sopo Godang HKBP 1 Sidikalang</p>
+              <a href="https://www.google.com/maps/search/?api=1&query=Sopo%20Godang%20HKBP%201%20Sidikalang" target="_blank" rel="noopener" class="lux-btn small">⌖ Google Maps</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement luxe-section">
+      <div class="statement-frame"></div>
+      <div class="section-inner center reveal">
+        <span class="micro-label">WITH LOVE & GRATITUDE</span>
+        <h2>With Love & Gratitude</h2>
+        <p>We would be honored to share this day with the people who have been part of our journey.</p>
+        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
+      </div>
+    </section>
+
+    <section class="rsvp luxe-section rsvp-luxe">
+      <div class="section-inner reveal">
+        <div class="rsvp-panel">
+          <div class="rsvp-intro">
+            <span class="micro-label">KINDLY RESPOND</span>
+            <h2><i>RSVP</i> & Wishes</h2>
+            <p>Please confirm your attendance and leave a message for us.</p>
+          </div>
+          <form id="rsvpForm" class="rsvp-form">
+            <label>Name<input required name="name" placeholder="Your name"></label>
+            <label>Confirmation of Attendance<select required name="attendance"><option value="">— Select —</option><option>Attending</option><option>Unable to attend</option></select></label>
+            <label>Number of Person(s)<select name="persons"><option value="">— Select —</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+            <label class="full">Wishes / Message<textarea name="message" rows="5" placeholder="Write your wishes for us..."></textarea></label>
+            <button class="lux-btn full-btn" type="submit">Send Confirmation</button>
+          </form>
+          <p id="formMessage" class="center muted"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guestbook luxe-section guestbook-luxe">
+      <div class="section-inner reveal">
+        <header class="section-heading editorial-heading">
+          <span class="micro-label">WORDS FROM OUR LOVED ONES</span>
+          <h2><i>Wishes</i> & Messages</h2>
+          <p>Your kind words become part of our celebration.</p>
+        </header>
+        <div class="guestbook-layout">
+          <div class="guestbook-preview">
+            <span class="micro-label">LIVE PREVIEW</span>
+            <blockquote id="liveWishPreview">Your message will appear here as you type.</blockquote>
+            <div class="preview-author" id="liveWishAuthor">— Your Name</div>
+          </div>
+          <div class="guestbook-list-wrap">
+            <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
+            <p id="guestbookEmpty" class="guestbook-empty">Be the first to leave a wish for Yogi & Dea.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+        <section class="gallery luxe-section gallery-luxe">
+      <div class="section-inner reveal">
+        <header class="section-heading editorial-heading">
+          <span class="micro-label">MEMORIES IN FRAME</span>
+          <h2><i>Our</i> Gallery</h2>
+          <p>From the grace of our traditional portraits to the quiet moments by the sea, each frame holds a piece of our story—memories of where we come from, and the journey we continue together.</p>
+        </header>
+
+        <div class="gallery-collection">
+          <div class="gallery-group">
+            <div class="gallery-group-head">
+              <span class="gallery-group-kicker">PART I</span>
+              <h3>Traditional Portraits</h3>
+            </div>
+            <div class="gallery-grid gallery-grid-traditional">
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC02825.webp" alt="Yogi dan Dea mengenakan pakaian adat" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC02794.webp" alt="Yogi dan Dea dalam sesi foto studio dengan pakaian adat" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC03034.webp" alt="Dea mengenakan pakaian adat" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC03060.webp" alt="Yogi mengenakan pakaian adat" />
+              </figure>
+            </div>
+          </div>
+
+          <div class="gallery-group">
+            <div class="gallery-group-head">
+              <span class="gallery-group-kicker">PART II</span>
+              <h3>Seaside Memories</h3>
+            </div>
+
+            <figure class="gallery-hero-card" tabindex="0">
+              <img src="assets/images/sunset-beach-wide.webp" alt="Yogi dan Dea di tepi pantai saat matahari terbenam" />
+            </figure>
+
+            <div class="gallery-grid gallery-grid-beach">
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04285.webp" alt="Yogi dan Dea saling menatap dekat di pantai" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04467.webp" alt="Yogi berjalan di tepi pantai" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04677.webp" alt="Yogi dan Dea berpegangan tangan di tepi pantai" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04244.webp" alt="Yogi dan Dea berjalan bersama di pantai" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04659.webp" alt="Yogi dan Dea berjalan di pantai" />
+              </figure>
+              <figure class="gallery-card" tabindex="0">
+                <img src="assets/images/DSC04710.webp" alt="Yogi dan Dea di pantai saat matahari terbenam" />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing luxe-section closing-luxe">
+      <div class="closing-overlay"></div>
+      <div class="section-inner center reveal">
+        <span class="micro-label">THANK YOU</span>
+        <h2>Your presence is our greatest gift.</h2>
+        <p>We express our gratitude for your presence and blessings</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="gallery-lightbox" id="galleryLightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Tutup foto">×</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Foto sebelumnya">‹</button>
+    <div class="lightbox-stage" id="lightboxStage">
+      <div class="lightbox-image-wrap" id="lightboxImageWrap">
+        <img id="lightboxImage" src="" alt="Preview foto galeri" draggable="false" />
+      </div>
+      <div class="lightbox-counter" id="lightboxCounter" aria-live="polite">1 / 1</div>
+      <div class="lightbox-zoom-controls" aria-label="Kontrol zoom foto">
+        <button type="button" id="lightboxZoomOut" aria-label="Perkecil foto">−</button>
+        <button type="button" id="lightboxZoomReset" aria-label="Reset zoom">100%</button>
+        <button type="button" id="lightboxZoomIn" aria-label="Perbesar foto">+</button>
+      </div>
+    </div>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Foto berikutnya">›</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
