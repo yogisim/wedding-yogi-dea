@@ -813,3 +813,89 @@ body.lightbox-open{overflow:hidden}
   margin-left:auto;
   margin-right:auto;
 }
+
+/* V28: refined cover + one shared date for both wedding events */
+.cover-wedding-label{
+  margin:0 0 10px;
+  font:italic 24px/1 Cormorant Garamond,serif;
+  color:#eadfce;
+}
+.cover-date{
+  margin-top:16px;
+  font:500 11px/1.4 Montserrat,sans-serif;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+}
+
+.event-combined-refined{
+  overflow:hidden;
+}
+.event-hero-image-original{
+  height:auto;
+  max-height:none;
+  background:#100c0b;
+}
+.event-hero-image-original img{
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:contain;
+  object-position:center center;
+  filter:saturate(.84) contrast(1.03) brightness(.9);
+}
+.event-shared-date{
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  padding:24px 20px 20px;
+  border-bottom:1px solid rgba(225,201,157,.16);
+  background:rgba(12,8,7,.48);
+}
+.event-shared-date span{
+  font:500 8px/1.2 Montserrat,sans-serif;
+  letter-spacing:.30em;
+  color:#cbb9a7;
+}
+.event-shared-date strong{
+  font:500 18px/1.1 Cormorant Garamond,serif;
+  letter-spacing:.12em;
+  color:var(--gold-soft);
+}
+.event-dual-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:rgba(19,10,10,.62);
+}
+.event-section-block.compact{
+  position:relative;
+  padding:30px 28px 34px;
+  min-height:260px;
+  display:grid;
+  align-content:center;
+  justify-items:center;
+}
+.event-section-block.compact + .event-section-block.compact{
+  border-left:1px solid rgba(225,201,157,.16);
+}
+.event-section-block.compact h3{
+  margin:14px 0 8px;
+  font-size:27px;
+}
+.event-section-block.compact>p:not(.micro-label){
+  margin:0 0 18px;
+}
+
+@media(max-width:700px){
+  .cover-wedding-label{font-size:21px}
+  .cover-date{font-size:9px;letter-spacing:.18em}
+  .event-shared-date{padding:20px 14px 16px}
+  .event-shared-date strong{font-size:17px;letter-spacing:.09em}
+  .event-dual-grid{grid-template-columns:1fr}
+  .event-section-block.compact{min-height:0;padding:28px 20px 30px}
+  .event-section-block.compact + .event-section-block.compact{
+    border-left:0;
+    border-top:1px solid rgba(225,201,157,.16);
+  }
+  .event-section-block.compact h3{font-size:25px}
+}
