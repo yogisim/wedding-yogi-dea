@@ -7,7 +7,7 @@
   <title>Yogi & Dea — Wedding Invitation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italiana&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Allura&family=Italiana&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -26,14 +26,25 @@
     <div class="cover-ornament ornament-top" aria-hidden="true">✦</div>
     <div class="cover-ornament ornament-bottom" aria-hidden="true">✦</div>
     <div class="cover-content reveal visible">
-      <p class="eyebrow cover-wedding-label">The Wedding of</p>
-      <h1>Yogi <span>&</span> Dea</h1>
-      <div class="cover-date">28 December 2026</div>
-      <div class="guest-box">
-        <small>Especially for</small>
-        <strong id="guestName">Guest</strong>
+      <div class="cover-heading-group">
+        <div class="cover-side-label cover-wedding-label">
+          <span aria-hidden="true"></span>
+          <p>The Wedding of</p>
+          <span aria-hidden="true"></span>
+        </div>
+        <h1 class="cover-names">Yogi <span>&</span> Dea</h1>
+        <div class="cover-date">28.12.2026</div>
       </div>
-      <button id="openInvitation" class="lux-btn"><span>✉</span> Open Invitation</button>
+
+      <div class="cover-guest-group">
+        <div class="cover-side-label cover-guest-label">
+          <span aria-hidden="true"></span>
+          <small>Especially for</small>
+          <span aria-hidden="true"></span>
+        </div>
+        <strong class="cover-guest-name" id="guestName">Guest</strong>
+        <button id="openInvitation" class="lux-btn cover-open-btn"><span>✉</span> Open Invitation</button>
+      </div>
     </div>
   </section>
 
