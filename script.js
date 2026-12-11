@@ -254,25 +254,50 @@ music.addEventListener('play', () => setSoundButton(true));
 music.addEventListener('pause', () => setSoundButton(false));
 
 
-// V7: start slow-motion background video after the invitation is opened.
+// V33: keep both the scrolling background video and the opening video
+// inside the same 00:00-01:00 segment.
+const VIDEO_START_TIME = 0;
+const VIDEO_END_TIME = 60;
+
+// Background video while scrolling.
 const storyVideo = document.getElementById('storyVideo');
+
 const startStoryVideo = () => {
   if (!storyVideo) return;
+
+  if (storyVideo.currentTime < VIDEO_START_TIME || storyVideo.currentTime >= VIDEO_END_TIME) {
+    storyVideo.currentTime = VIDEO_START_TIME;
+  }
+
   storyVideo.play().catch(() => {});
 };
+
+if (storyVideo) {
+  storyVideo.addEventListener('loadedmetadata', () => {
+    storyVideo.currentTime = VIDEO_START_TIME;
+  });
+
+  storyVideo.addEventListener('timeupdate', () => {
+    if (storyVideo.currentTime >= VIDEO_END_TIME) {
+      storyVideo.currentTime = VIDEO_START_TIME;
+      storyVideo.play().catch(() => {});
+    }
+  });
+}
+
 const openBtnV7 = document.getElementById('openInvitation');
 if (openBtnV7) openBtnV7.addEventListener('click', startStoryVideo);
+
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && storyVideo && !document.getElementById('cover')?.classList.contains('opened')) return;
   if (!document.hidden) startStoryVideo();
 });
 
 
-
-// V12: the cover stays as a photo. The opening landscape video starts only after "Buka Undangan".
+// Opening landscape video after "Open Invitation" is pressed.
 const openingVideoV12 = document.getElementById('openingVideo');
-const OPENING_START_TIME_V12 = 0;
-const OPENING_END_TIME_V12 = 61;
+const OPENING_START_TIME_V12 = VIDEO_START_TIME;
+const OPENING_END_TIME_V12 = VIDEO_END_TIME;
 
 if (openingVideoV12) {
   const playOpeningSegmentV12 = () => {
