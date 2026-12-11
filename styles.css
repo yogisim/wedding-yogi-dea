@@ -899,3 +899,443 @@ body.lightbox-open{overflow:hidden}
   }
   .event-section-block.compact h3{font-size:25px}
 }
+
+
+/* V29: original-photo cover with refined editorial invitation layout */
+.cover{
+  background:#0a0807;
+}
+.cover-media{
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 43%;
+  filter:saturate(.88) contrast(1.02) brightness(.72);
+  transform:none !important;
+  animation:none !important;
+}
+.cover-overlay{
+  background:
+    linear-gradient(180deg,rgba(8,6,5,.16) 0%,rgba(8,6,5,.05) 26%,rgba(8,6,5,.10) 48%,rgba(8,6,5,.58) 73%,rgba(8,6,5,.88) 100%),
+    radial-gradient(circle at 50% 42%,transparent 22%,rgba(8,6,5,.08) 56%,rgba(8,6,5,.30) 100%);
+}
+.cover-frame{
+  inset:clamp(14px,2.2vw,28px);
+  border:1px solid rgba(235,216,181,.58);
+  box-shadow:none;
+}
+.cover-frame:before,
+.cover-frame:after{
+  width:88px;
+  height:88px;
+  border-color:rgba(225,201,157,.92);
+  opacity:.92;
+}
+.cover-ornament{
+  color:#e5c88f;
+  font-size:17px;
+  z-index:3;
+}
+.ornament-top{top:18px}
+.ornament-bottom{bottom:18px}
+
+.cover-content{
+  position:relative;
+  z-index:2;
+  width:min(680px,88vw);
+  height:100svh;
+  max-width:none;
+  padding:clamp(64px,8vh,96px) 18px clamp(58px,7vh,82px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  text-align:center;
+}
+.cover-heading-group{
+  width:min(560px,86vw);
+  display:grid;
+  justify-items:center;
+  gap:8px;
+}
+.cover-side-label{
+  width:min(410px,74vw);
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:18px;
+}
+.cover-side-label>span{
+  display:block;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(237,218,181,.76));
+}
+.cover-side-label>span:last-child{
+  background:linear-gradient(90deg,rgba(237,218,181,.76),transparent);
+}
+.cover-wedding-label{
+  margin:0;
+}
+.cover-wedding-label p,
+.cover-guest-label small{
+  margin:0;
+  white-space:nowrap;
+  color:#f2e7d8;
+  text-transform:none;
+  letter-spacing:.01em;
+  font:italic 500 clamp(20px,2.4vw,27px)/1 Cormorant Garamond,serif;
+}
+.cover-names{
+  margin:4px 0 0 !important;
+  color:#fff7ea;
+  font-family:Allura,cursive !important;
+  font-size:clamp(62px,9vw,108px) !important;
+  font-weight:400 !important;
+  line-height:.9 !important;
+  letter-spacing:.005em !important;
+  text-shadow:0 4px 30px rgba(0,0,0,.36);
+}
+.cover-names span{
+  color:#e2c58d;
+  font-family:inherit;
+}
+.cover-date{
+  margin-top:2px !important;
+  color:#e7c98f;
+  font:500 clamp(10px,1vw,12px)/1.3 Montserrat,sans-serif;
+  letter-spacing:.34em;
+  text-transform:uppercase;
+}
+.cover-guest-group{
+  width:min(520px,88vw);
+  display:grid;
+  justify-items:center;
+  gap:10px;
+  margin-bottom:clamp(4px,1vh,12px);
+}
+.cover-guest-label{
+  width:min(360px,70vw);
+}
+.cover-guest-label small{
+  font-size:clamp(19px,2vw,24px);
+}
+.cover-guest-name{
+  display:block;
+  color:#fff3e2;
+  font:500 clamp(19px,2vw,24px)/1.2 Montserrat,sans-serif;
+  letter-spacing:.08em;
+  text-transform:none;
+  text-shadow:0 2px 16px rgba(0,0,0,.55);
+}
+.cover-open-btn{
+  margin-top:8px;
+  min-width:min(360px,80vw);
+  justify-content:center;
+  padding:14px 26px;
+  border:1px solid rgba(231,201,143,.92);
+  border-radius:0;
+  background:linear-gradient(180deg,rgba(104,17,26,.78),rgba(66,9,15,.82));
+  color:#fff4e8;
+  font-size:11px;
+  letter-spacing:.16em;
+  box-shadow:0 14px 36px rgba(0,0,0,.24);
+}
+
+@media (min-width:900px){
+  .cover-media{
+    object-fit:contain;
+    object-position:center center;
+    background:#c9cbcd;
+  }
+  .cover-overlay{
+    background:
+      linear-gradient(90deg,rgba(7,5,4,.58),rgba(7,5,4,.04) 28%,rgba(7,5,4,.04) 72%,rgba(7,5,4,.58)),
+      linear-gradient(180deg,rgba(7,5,4,.18),rgba(7,5,4,.03) 44%,rgba(7,5,4,.72) 100%);
+  }
+  .cover-content{
+    width:min(760px,60vw);
+  }
+  .cover-heading-group{
+    margin-top:0;
+  }
+}
+
+@media (max-width:620px){
+  .cover-media{
+    object-position:center 44%;
+    filter:saturate(.88) contrast(1.02) brightness(.70);
+  }
+  .cover-overlay{
+    background:
+      linear-gradient(180deg,rgba(8,6,5,.08) 0%,rgba(8,6,5,.02) 24%,rgba(8,6,5,.08) 50%,rgba(8,6,5,.52) 72%,rgba(8,6,5,.92) 100%);
+  }
+  .cover-content{
+    width:92vw;
+    padding:64px 14px 54px;
+  }
+  .cover-heading-group{
+    width:88vw;
+    gap:6px;
+  }
+  .cover-side-label{
+    gap:12px;
+  }
+  .cover-names{
+    font-size:clamp(60px,19vw,82px) !important;
+  }
+  .cover-date{
+    font-size:9px;
+    letter-spacing:.28em;
+  }
+  .cover-guest-group{
+    width:86vw;
+    gap:9px;
+  }
+  .cover-guest-name{
+    font-size:18px;
+    letter-spacing:.06em;
+  }
+  .cover-open-btn{
+    min-width:min(310px,78vw);
+    padding:13px 18px;
+    font-size:10px;
+    letter-spacing:.14em;
+  }
+}
+
+/* V31: cover matched to the selected reference while keeping DSC02781.webp original */
+.cover{
+  background:#17110e;
+}
+.cover-media{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center center;
+  filter:saturate(.84) contrast(1.02) brightness(.68) sepia(.05);
+  transform:none !important;
+  animation:none !important;
+  background:#c9cbcd;
+}
+.cover-overlay{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(180deg,
+      rgba(31,20,16,.28) 0%,
+      rgba(31,20,16,.12) 20%,
+      rgba(31,20,16,.05) 40%,
+      rgba(25,15,12,.28) 60%,
+      rgba(18,10,8,.68) 78%,
+      rgba(14,8,7,.92) 100%),
+    linear-gradient(90deg,rgba(21,13,10,.22),transparent 25%,transparent 75%,rgba(21,13,10,.22));
+}
+.cover-frame{
+  inset:clamp(7px,1.25vw,18px);
+  border:1px solid rgba(243,224,188,.72);
+  box-shadow:none;
+}
+.cover-frame:before,
+.cover-frame:after{
+  width:0;
+  height:0;
+  border:0;
+}
+.cover-ornament{
+  color:#e5c78f;
+  font-size:13px;
+  z-index:4;
+}
+.ornament-top{top:1px}
+.ornament-bottom{bottom:1px}
+.cover-content{
+  position:relative;
+  z-index:3;
+  width:min(560px,92vw);
+  height:100svh;
+  max-width:none;
+  margin:0 auto;
+  padding:clamp(22px,4.3vh,50px) 16px clamp(34px,5vh,58px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+}
+.cover-heading-group{
+  width:min(460px,88vw);
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  margin:0;
+}
+.cover-side-label{
+  width:min(360px,78vw);
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:13px;
+}
+.cover-side-label>span{
+  height:1px;
+  background:rgba(237,218,181,.62);
+}
+.cover-side-label>span:last-child{
+  background:rgba(237,218,181,.62);
+}
+.cover-wedding-label p,
+.cover-guest-label small{
+  margin:0;
+  color:#eadbc5;
+  font:italic 500 clamp(16px,2.1vw,21px)/1 Cormorant Garamond,serif;
+  letter-spacing:.015em;
+  text-transform:none;
+  white-space:nowrap;
+}
+.cover-names{
+  margin:3px 0 -1px !important;
+  color:#f5e6cd;
+  font-family:Allura,cursive !important;
+  font-size:clamp(59px,10vw,100px) !important;
+  font-weight:400 !important;
+  line-height:.86 !important;
+  letter-spacing:0 !important;
+  text-shadow:0 2px 18px rgba(0,0,0,.3);
+}
+.cover-names span{
+  color:#e8d2aa;
+  font-family:inherit !important;
+}
+.cover-date{
+  margin-top:2px !important;
+  color:#d8bd89;
+  font:500 clamp(9px,1vw,11px)/1.2 Montserrat,sans-serif;
+  letter-spacing:.38em;
+  text-transform:none;
+}
+.cover-guest-group{
+  width:min(400px,84vw);
+  display:grid;
+  justify-items:center;
+  gap:7px;
+  margin-top:auto;
+  margin-bottom:clamp(12px,2.4vh,28px);
+}
+.cover-guest-label{
+  width:min(270px,66vw);
+}
+.cover-guest-label small{
+  font-size:clamp(15px,1.8vw,19px);
+}
+.cover-guest-name{
+  display:block;
+  color:#eadbc5;
+  font:500 clamp(16px,1.75vw,20px)/1.1 Cormorant Garamond,serif;
+  letter-spacing:.08em;
+  text-transform:none;
+  text-shadow:0 2px 12px rgba(0,0,0,.4);
+}
+.cover-open-btn{
+  margin-top:9px;
+  min-width:min(275px,72vw);
+  justify-content:center;
+  padding:10px 19px;
+  border:1px solid rgba(226,197,144,.78);
+  border-radius:4px;
+  background:rgba(31,18,14,.16);
+  color:#eadbc5;
+  font-size:9px;
+  letter-spacing:.26em;
+  box-shadow:none;
+  backdrop-filter:blur(2px);
+}
+.cover-open-btn:hover{
+  transform:none;
+  background:rgba(82,33,30,.32);
+  box-shadow:none;
+}
+.cover-open-btn span{
+  font-size:12px;
+  letter-spacing:0;
+}
+
+@media (min-width:900px){
+  .cover-media{
+    object-fit:cover;
+    object-position:center 38%;
+  }
+  .cover-content{
+    width:min(620px,52vw);
+    padding-top:4vh;
+    padding-bottom:4vh;
+  }
+  .cover-heading-group{width:min(500px,44vw)}
+  .cover-guest-group{margin-bottom:2vh}
+}
+
+@media (max-width:620px){
+  .cover-frame{inset:5px}
+  .ornament-top{top:-2px}
+  .ornament-bottom{bottom:-2px}
+  .cover-media{
+    object-fit:cover;
+    object-position:center center;
+    filter:saturate(.84) contrast(1.02) brightness(.67) sepia(.05);
+  }
+  .cover-overlay{
+    background:
+      linear-gradient(180deg,
+        rgba(31,20,16,.25) 0%,
+        rgba(31,20,16,.08) 18%,
+        rgba(25,15,12,.04) 42%,
+        rgba(23,13,11,.28) 61%,
+        rgba(18,10,8,.72) 78%,
+        rgba(14,8,7,.94) 100%);
+  }
+  .cover-content{
+    width:94vw;
+    padding:22px 12px 34px;
+  }
+  .cover-heading-group{
+    width:88vw;
+    gap:2px;
+  }
+  .cover-side-label{
+    width:min(290px,74vw);
+    gap:10px;
+  }
+  .cover-wedding-label p{
+    font-size:15px;
+  }
+  .cover-names{
+    font-size:clamp(56px,17vw,76px) !important;
+  }
+  .cover-date{
+    font-size:8px;
+    letter-spacing:.34em;
+  }
+  .cover-guest-group{
+    width:82vw;
+    gap:6px;
+    margin-bottom:18px;
+  }
+  .cover-guest-label{
+    width:min(230px,62vw);
+  }
+  .cover-guest-label small{
+    font-size:14px;
+  }
+  .cover-guest-name{
+    font-size:16px;
+    letter-spacing:.07em;
+  }
+  .cover-open-btn{
+    min-width:min(255px,68vw);
+    padding:9px 14px;
+    font-size:8px;
+    letter-spacing:.24em;
+  }
+}
