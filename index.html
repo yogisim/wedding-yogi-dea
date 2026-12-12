@@ -276,18 +276,32 @@
           <h2><i>Wishes</i> & Messages</h2>
           <p>Your kind words become part of our celebration.</p>
         </header>
-        <div class="guestbook-layout">
-          <div class="guestbook-preview">
-            <span class="micro-label">LIVE PREVIEW</span>
-            <blockquote id="liveWishPreview">Your message will appear here as you type.</blockquote>
-            <div class="preview-author" id="liveWishAuthor">— Your Name</div>
-          </div>
-          <div class="guestbook-list-wrap" id="guestbookListWrap">
-            <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
-            <p id="guestbookEmpty" class="guestbook-empty">No wishes yet. Be the first to leave a message.</p>
-            <div class="guestbook-scroll-controls" aria-hidden="false">
-              <button class="guestbook-scroll-btn guestbook-scroll-up" id="guestbookScrollUp" type="button" aria-label="Lihat wishes sebelumnya">&#9650;</button>
-              <button class="guestbook-scroll-btn guestbook-scroll-down" id="guestbookScrollDown" type="button" aria-label="Lihat wishes berikutnya">&#9660;</button>
+        <div class="guestbook-layout guestbook-layout-unified">
+          <div class="guestbook-unified-panel">
+            <div class="guestbook-unified-head">
+              <span class="micro-label">A WISH FROM YOU</span>
+            </div>
+
+            <div id="liveWishCard" class="guest-message live-wish-card" hidden>
+              <div class="guest-message-top">
+                <div class="guest-avatar" id="liveWishAvatar">GU</div>
+                <div class="guest-message-body">
+                  <div class="guest-message-header">
+                    <strong class="guest-message-name" id="liveWishName">Guest</strong>
+                    <span class="guest-message-status is-neutral" id="liveWishAttendance">Not specified</span>
+                  </div>
+                  <div class="guest-message-quote" id="liveWishMessage"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="guestbook-list-wrap" id="guestbookListWrap">
+              <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
+              <p id="guestbookEmpty" class="guestbook-empty">No wishes yet. Be the first to leave a message.</p>
+              <div class="guestbook-scroll-controls" aria-hidden="false">
+                <button class="guestbook-scroll-btn guestbook-scroll-up" id="guestbookScrollUp" type="button" aria-label="Lihat wishes sebelumnya">&#9650;</button>
+                <button class="guestbook-scroll-btn guestbook-scroll-down" id="guestbookScrollDown" type="button" aria-label="Lihat wishes berikutnya">&#9660;</button>
+              </div>
             </div>
           </div>
         </div>
