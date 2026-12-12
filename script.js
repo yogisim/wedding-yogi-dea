@@ -83,8 +83,8 @@ function escapeHtml(value) {
 
 function drawGuestbook(items) {
   const list = $('#guestbookList');
-  const empty = $('#guestbookEmpty');
-  if (!list || !empty) return;
+  const wrap = $('#guestbookListWrap');
+  if (!list || !wrap) return;
 
   list.innerHTML = items.map(item => `
     <article class="guest-message">
@@ -96,7 +96,8 @@ function drawGuestbook(items) {
     </article>
   `).join('');
 
-  empty.hidden = items.length > 0;
+  // Keep the right-hand wishes panel completely hidden until there is at least one wish.
+  wrap.hidden = items.length === 0;
 }
 
 async function loadGuestbookOnline() {
@@ -132,30 +133,12 @@ async function saveGuestbookOnline(item) {
 }
 
 async function renderGuestbook() {
-  const empty = $('#guestbookEmpty');
-
   try {
-    if (empty) {
-      empty.hidden = false;
-      empty.textContent = 'Loading wishes...';
-    }
-
     const items = await loadGuestbookOnline();
     drawGuestbook(items);
-
-    if (empty && !items.length) {
-      empty.textContent = 'No wishes yet. Be the first to leave a message.';
-    }
   } catch (err) {
     console.error(err);
-
-    const localItems = loadLocalGuestbook();
-    drawGuestbook(localItems);
-
-    if (empty && !localItems.length) {
-      empty.hidden = false;
-      empty.textContent = 'Wishes could not be loaded. Please try again later.';
-    }
+    drawGuestbook(loadLocalGuestbook());
   }
 }
 
@@ -254,50 +237,25 @@ music.addEventListener('play', () => setSoundButton(true));
 music.addEventListener('pause', () => setSoundButton(false));
 
 
-// V33: keep both the scrolling background video and the opening video
-// inside the same 00:00-01:00 segment.
-const VIDEO_START_TIME = 0;
-const VIDEO_END_TIME = 60;
-
-// Background video while scrolling.
+// V7: start slow-motion background video after the invitation is opened.
 const storyVideo = document.getElementById('storyVideo');
-
 const startStoryVideo = () => {
   if (!storyVideo) return;
-
-  if (storyVideo.currentTime < VIDEO_START_TIME || storyVideo.currentTime >= VIDEO_END_TIME) {
-    storyVideo.currentTime = VIDEO_START_TIME;
-  }
-
   storyVideo.play().catch(() => {});
 };
-
-if (storyVideo) {
-  storyVideo.addEventListener('loadedmetadata', () => {
-    storyVideo.currentTime = VIDEO_START_TIME;
-  });
-
-  storyVideo.addEventListener('timeupdate', () => {
-    if (storyVideo.currentTime >= VIDEO_END_TIME) {
-      storyVideo.currentTime = VIDEO_START_TIME;
-      storyVideo.play().catch(() => {});
-    }
-  });
-}
-
 const openBtnV7 = document.getElementById('openInvitation');
 if (openBtnV7) openBtnV7.addEventListener('click', startStoryVideo);
-
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && storyVideo && !document.getElementById('cover')?.classList.contains('opened')) return;
   if (!document.hidden) startStoryVideo();
 });
 
 
-// Opening landscape video after "Open Invitation" is pressed.
+
+// V12: the cover stays as a photo. The opening landscape video starts only after "Buka Undangan".
 const openingVideoV12 = document.getElementById('openingVideo');
-const OPENING_START_TIME_V12 = VIDEO_START_TIME;
-const OPENING_END_TIME_V12 = VIDEO_END_TIME;
+const OPENING_START_TIME_V12 = 0;
+const OPENING_END_TIME_V12 = 61;
 
 if (openingVideoV12) {
   const playOpeningSegmentV12 = () => {
