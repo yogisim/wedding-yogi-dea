@@ -125,9 +125,6 @@ function drawGuestbook(items) {
   list.innerHTML = items.map(item => {
     const guestName = titleCaseName(item.name) || 'Guest';
     const guestMessage = String(item.message ?? '').trim() || 'With love and best wishes.';
-    const attendanceLabel = formatAttendance(item.attendance, item.persons);
-    const attendanceClass = getAttendanceClass(item.attendance);
-
     return `
       <article class="guest-message">
         <div class="guest-message-top">
@@ -135,7 +132,6 @@ function drawGuestbook(items) {
           <div class="guest-message-body">
             <div class="guest-message-header">
               <strong class="guest-message-name">${escapeHtml(guestName)}</strong>
-              <span class="guest-message-status ${attendanceClass}">${escapeHtml(attendanceLabel)}</span>
             </div>
             <div class="guest-message-quote">${escapeHtml(guestMessage)}</div>
           </div>
@@ -238,30 +234,20 @@ const rsvpForm = $('#rsvpForm');
 const liveWishCard = $('#liveWishCard');
 const liveWishAvatar = $('#liveWishAvatar');
 const liveWishName = $('#liveWishName');
-const liveWishAttendance = $('#liveWishAttendance');
 const liveWishMessage = $('#liveWishMessage');
 
 if (rsvpForm) {
   const syncLivePreview = () => {
     const name = rsvpForm.elements.name?.value.trim() || '';
     const message = rsvpForm.elements.message?.value || '';
-    const attendance = rsvpForm.elements.attendance?.value || '';
-    const persons = rsvpForm.elements.persons?.value || '';
-
-    const hasPreview = Boolean(name || message.trim() || attendance || persons);
+    const hasPreview = Boolean(name || message.trim());
     if (liveWishCard) liveWishCard.hidden = !hasPreview;
     if (!hasPreview) return;
 
     const displayName = titleCaseName(name) || 'Guest';
-    const attendanceLabel = formatAttendance(attendance || 'Not specified', persons);
-    const attendanceClass = getAttendanceClass(attendance);
 
     if (liveWishAvatar) liveWishAvatar.textContent = getInitials(displayName);
     if (liveWishName) liveWishName.textContent = displayName;
-    if (liveWishAttendance) {
-      liveWishAttendance.textContent = attendanceLabel;
-      liveWishAttendance.className = `guest-message-status ${attendanceClass}`;
-    }
     if (liveWishMessage) liveWishMessage.textContent = message;
   };
 
