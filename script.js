@@ -235,18 +235,38 @@ async function migrateOldLocalGuestbook() {
 }
 
 const rsvpForm = $('#rsvpForm');
-const liveWishPreview = $('#liveWishPreview');
-const liveWishAuthor = $('#liveWishAuthor');
+const liveWishCard = $('#liveWishCard');
+const liveWishAvatar = $('#liveWishAvatar');
+const liveWishName = $('#liveWishName');
+const liveWishAttendance = $('#liveWishAttendance');
+const liveWishMessage = $('#liveWishMessage');
 
 if (rsvpForm) {
   const syncLivePreview = () => {
-    const name = rsvpForm.elements.name?.value.trim();
-    const message = rsvpForm.elements.message?.value.trim();
-    if (liveWishPreview) liveWishPreview.textContent = message || 'Your message will appear here as you type.';
-    if (liveWishAuthor) liveWishAuthor.textContent = `— ${name || 'Your Name'}`;
+    const name = rsvpForm.elements.name?.value.trim() || '';
+    const message = rsvpForm.elements.message?.value || '';
+    const attendance = rsvpForm.elements.attendance?.value || '';
+    const persons = rsvpForm.elements.persons?.value || '';
+
+    const hasPreview = Boolean(name || message.trim() || attendance || persons);
+    if (liveWishCard) liveWishCard.hidden = !hasPreview;
+    if (!hasPreview) return;
+
+    const displayName = titleCaseName(name) || 'Guest';
+    const attendanceLabel = formatAttendance(attendance || 'Not specified', persons);
+    const attendanceClass = getAttendanceClass(attendance);
+
+    if (liveWishAvatar) liveWishAvatar.textContent = getInitials(displayName);
+    if (liveWishName) liveWishName.textContent = displayName;
+    if (liveWishAttendance) {
+      liveWishAttendance.textContent = attendanceLabel;
+      liveWishAttendance.className = `guest-message-status ${attendanceClass}`;
+    }
+    if (liveWishMessage) liveWishMessage.textContent = message;
   };
 
   rsvpForm.addEventListener('input', syncLivePreview);
+  rsvpForm.addEventListener('change', syncLivePreview);
 
   rsvpForm.addEventListener('submit', async e => {
     e.preventDefault();
