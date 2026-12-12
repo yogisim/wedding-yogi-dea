@@ -1453,3 +1453,19 @@ body.lightbox-open{overflow:hidden}
     letter-spacing:.14em;
   }
 }
+
+/* V35: keep the upper cover typography unchanged; move only the guest/open block lower */
+@media (max-width:620px){
+  .cover-heading-group{
+    margin-top:40px;
+  }
+  .cover-guest-group{
+    margin-bottom:34px;
+  }
+}
+
+@media (min-width:621px){
+  .cover-guest-group{
+    margin-bottom:clamp(24px,4.5vh,54px);
+  }
+}
