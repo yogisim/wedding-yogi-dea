@@ -2110,3 +2110,17 @@ body.lightbox-open{overflow:hidden}
     padding-right:38px;
   }
 }
+
+
+/* V50: wishes display only initials, name and message; attendance remains database-only */
+.guest-message-header{
+  justify-content:flex-start;
+}
+
+.guest-message-status{
+  display:none !important;
+}
+
+.guest-message-name{
+  max-width:100%;
+}
