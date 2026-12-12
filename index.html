@@ -1,388 +1,671 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0807" />
-  <title>Yogi & Dea — Wedding Invitation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Allura&family=Italiana&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="page-glow" aria-hidden="true"></div>
+const $ = s => document.querySelector(s);
+const guest = new URLSearchParams(location.search).get('to');
+if (guest) $('#guestName').textContent = decodeURIComponent(guest.replace(/\+/g,' '));
 
-  <audio id="bgMusic" preload="metadata" loop>
-    <source src="assets/audio/forever-and-ever-and-always.mp3" type="audio/mpeg">
-  </audio>
-  <button class="sound-btn" id="soundBtn" aria-label="Play or pause background music" aria-pressed="false">♪</button>
+const cover = $('#cover');
+const main = $('#invitation');
+const music = $('#bgMusic');
+const soundBtn = $('#soundBtn');
 
-  <section class="cover" id="cover">
-    <img src="assets/images/DSC02781.webp" class="cover-media" alt="Yogi dan Dea" />
-    <div class="cover-overlay"></div>
-    <div class="cover-frame" aria-hidden="true"></div>
-    <div class="cover-ornament ornament-top" aria-hidden="true">✦</div>
-    <div class="cover-ornament ornament-bottom" aria-hidden="true">✦</div>
-    <div class="cover-content reveal visible">
-      <div class="cover-heading-group">
-        <div class="cover-side-label cover-wedding-label">
-          <span aria-hidden="true"></span>
-          <p>The Wedding of</p>
-          <span aria-hidden="true"></span>
-        </div>
-        <h1 class="cover-names">Yogi <span>&</span> Dea</h1>
-        <div class="cover-date">28.12.2026</div>
+function setSoundButton(playing) {
+  soundBtn.textContent = playing ? '♫' : '♪';
+  soundBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  soundBtn.classList.toggle('playing', playing);
+}
+
+async function playMusic() {
+  try {
+    await music.play();
+    setSoundButton(true);
+  } catch (err) {
+    setSoundButton(false);
+  }
+}
+
+$('#openInvitation').addEventListener('click', () => {
+  cover.classList.add('opened');
+  main.classList.remove('locked');
+  playMusic();
+  setTimeout(() => window.scrollTo({top:0,behavior:'smooth'}), 100);
+});
+
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) e.target.classList.add('visible');
+}), {threshold:.14});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const target = new Date('2026-12-28T10:00:00+07:00').getTime();
+function tick(){
+  const d = Math.max(0,target-Date.now());
+  const vals = {
+    days: Math.floor(d/86400000),
+    hours: Math.floor(d%86400000/3600000),
+    minutes: Math.floor(d%3600000/60000),
+    seconds: Math.floor(d%60000/1000)
+  };
+  for(const [k,v] of Object.entries(vals)) $('#'+k).textContent=String(v).padStart(2,'0');
+}
+tick(); setInterval(tick,1000);
+
+const guestbookKey = 'yogiDeaGuestbookV1';
+
+// Supabase configuration.
+// Never put a Supabase Secret Key in this public browser file.
+const SUPABASE_URL = 'https://ysqvgcghpumcwxgjkuaq.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_wPPFSc58cFqi_V7_baz1Tw_ESzI3Q8y'; 
+const SUPABASE_TABLE = 'wishes';
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_PUBLISHABLE_KEY,
+    'Content-Type': 'application/json',
+    ...extra
+  };
+}
+
+function loadLocalGuestbook() {
+  try {
+    return JSON.parse(localStorage.getItem(guestbookKey) || '[]');
+  } catch (err) {
+    return [];
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, ch => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    "'":'&#39;',
+    '"':'&quot;'
+  }[ch]));
+}
+
+function drawGuestbook(items) {
+  const list = $('#guestbookList');
+  const empty = $('#guestbookEmpty');
+  if (!list || !empty) return;
+
+  list.innerHTML = items.map(item => `
+    <article class="guest-message">
+      <div class="guest-message-quote">“${escapeHtml(item.message)}”</div>
+      <div class="guest-message-meta">
+        <strong>${escapeHtml(item.name)}</strong>
+        <span>${escapeHtml(item.attendance)}${item.persons ? ` · ${escapeHtml(item.persons)} person(s)` : ''}</span>
       </div>
+    </article>
+  `).join('');
 
-      <div class="cover-guest-group">
-        <div class="cover-side-label cover-guest-label">
-          <span aria-hidden="true"></span>
-          <small>Especially for</small>
-          <span aria-hidden="true"></span>
-        </div>
-        <strong class="cover-guest-name" id="guestName">Guest</strong>
-        <button id="openInvitation" class="lux-btn cover-open-btn"><span>✉</span> Open Invitation</button>
-      </div>
-    </div>
-  </section>
+  empty.hidden = items.length > 0;
+}
 
-  <main id="invitation" class="locked">
-    <div class="fixed-video-bg" aria-hidden="true">
-      <video id="storyVideo" muted loop playsinline preload="metadata">
-        <source src="assets/video/opening-landscape.mp4" type="video/mp4">
-      </video>
-      <div class="fixed-video-shade"></div>
-      <div class="fixed-video-vignette"></div>
-    </div>
+async function loadGuestbookOnline() {
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,name,attendance,persons,message,created_at&order=created_at.desc&limit=30`,
+    { headers: supabaseHeaders() }
+  );
 
-    <section class="video-hero luxe-section opening-video-section">
-      <video id="openingVideo" class="opening-video-hero" muted playsinline preload="metadata" aria-label="Video pembuka Yogi dan Dea">
-        <source src="assets/video/opening-landscape.mp4" type="video/mp4">
-      </video>
-      <div class="opening-video-shade" aria-hidden="true"></div>
-      <div class="hero-frame" aria-hidden="true"></div>
-      <div class="section-inner center reveal hero-copy">
-        <p class="micro-label">WE WRITE THE STORY</p>
-        <h2 class="hero-name">Yogi <span>&</span> Dea</h2>
-        <p class="hero-date">Monday, 28 December 2026</p>
-        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
-        <blockquote class="video-poem">The sky may change, the seasons too,<br>
-          through every storm, my heart finds you.<br>
-          Through all weathers and changes, true,<br>
-          my favorite will always be you.</blockquote>
-      </div>
-    </section>
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Supabase read failed (${response.status}): ${detail}`);
+  }
 
-    <section class="journey luxe-section">
-      <div class="section-inner reveal">
-        <header class="section-heading editorial-heading">
-          <span class="micro-label">OUR STORY</span>
-          <h2><i>Our</i> Journey</h2>
-          <p>Five chapters, one promise.</p>
-        </header>
+  return response.json();
+}
 
-        <div class="timeline">
-          <article class="story-row left">
-            <div class="story-number">01</div>
-            <div class="story-media"><img src="assets/images/DSC04244.webp" alt="Yogi dan Dea di pantai" /></div>
-            <div class="story-copy">
-              <p class="story-date">November 2021 – January 2022</p>
-              <h3>Where It All Began</h3>
-              <p>We met in an online class, one of us as the teaching assistant. A thoughtful question about a presentation sparked our curiosity, even though we had never seen each other's faces. When the class and semester ended, our curiosity didn't. We met in person, and a simple dinner invitation became our weekly tradition.</p>
-            </div>
-          </article>
+async function saveGuestbookOnline(item) {
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`,
+    {
+      method: 'POST',
+      headers: supabaseHeaders({ Prefer: 'return=representation' }),
+      body: JSON.stringify(item)
+    }
+  );
 
-          <article class="story-row right">
-            <div class="story-number">02</div>
-            <div class="story-media"><img src="assets/images/DSC04677.webp" alt="Yogi dan Dea berjalan bersama" /></div>
-            <div class="story-copy">
-              <p class="story-date">18 February 2022</p>
-              <h3>Becoming “Us”</h3>
-              <p>We began our relationship in February, which felt fast compared with how we first met. Yet there was a quiet sign we couldn't quite explain: a feeling that we would be lifelong friends, whatever came next.</p>
-            </div>
-          </article>
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Supabase insert failed (${response.status}): ${detail}`);
+  }
 
-          <article class="story-row left story-distance">
-            <div class="story-number">03</div>
-            <div class="story-media"><img src="assets/images/DSC04706.webp" alt="Yogi dan Dea bersama di pantai" /></div>
-            <div class="story-copy">
-              <p class="story-date">October 2022 – March 2026</p>
-              <h3>Love Across the Distance</h3>
-              <p>When our studies and work took us to different countries, we faced different time zones and different routines. The distance taught us to know each other more deeply, and before we realized it, we had grown stronger together.</p>
-            </div>
-          </article>
+  return response.json();
+}
 
-          <article class="story-row right">
-            <div class="story-number">04</div>
-            <div class="story-media"><img src="assets/images/DSC04764.webp" alt="Yogi dan Dea bersama di pantai saat matahari terbenam" /></div>
-            <div class="story-copy">
-              <p class="story-date">March – June 2026</p>
-              <h3>With Our Families' Blessing</h3>
-              <p>In March, our families met, and we asked for her parents' blessing to marry. In June, our parents came together again to discuss our engagement and wedding plans.</p>
-            </div>
-          </article>
+async function renderGuestbook() {
+  const empty = $('#guestbookEmpty');
 
-          <article class="story-row left">
-            <div class="story-number">05</div>
-            <div class="story-media"><img src="assets/images/DSC04659.webp" alt="Yogi dan Dea" /></div>
-            <div class="story-copy">
-              <p class="story-date">19 December 2026</p>
-              <h3>Our Engagement</h3>
-              <p>We celebrated our engagement at the bride's family home.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+  try {
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = 'Loading wishes...';
+    }
 
-    <section class="cinematic-pause luxe-section" aria-label="A cinematic pause">
-      <div class="cinematic-pause-inner reveal">
-        <span class="micro-label">AND THEN, THERE WERE TWO</span>
-        <h2>One story.<br><i>Two hearts.</i></h2>
-        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
-        <p>From every season, every distance, and every change — we found our way to each other.</p>
-        <span class="cinematic-signature">Yogi &amp; Dea</span>
-      </div>
-    </section>
+    const items = await loadGuestbookOnline();
+    drawGuestbook(items);
 
-    <section class="couple luxe-section couple-luxe">
-      <div class="section-inner reveal">
-        <header class="section-heading editorial-heading">
-          <span class="micro-label">TWO SOULS</span>
-          <h2><i>The</i> Couple</h2>
-        </header>
+    if (empty && !items.length) {
+      empty.textContent = 'No wishes yet. Be the first to leave a message.';
+    }
+  } catch (err) {
+    console.error(err);
 
-        <div class="couple-grid">
-          <article class="portrait-card bride">
-            <div class="portrait-frame"></div>
-            <div class="vertical-title"><i>The</i> BRIDE</div>
-            <div class="portrait-slideshow">
-              <img src="assets/images/DSC03034.webp" class="portrait-slide traditional" alt="Mira Christin Haloho dengan busana adat" />
-              <img src="assets/images/bride_beach.webp" class="portrait-slide beach" alt="Mira Christin Haloho di pantai" />
-            </div>
-            <div class="portrait-copy">
-              <h3 class="portrait-name"><span class="script-label">Dea</span><span class="full-name">Mira Christin Haloho, S.Si.</span></h3>
-              <p>Putri dari Bapak A. Haloho dan Ibu E. Sinaga</p>
-            </div>
-          </article>
+    const localItems = loadLocalGuestbook();
+    drawGuestbook(localItems);
 
-          <article class="portrait-card groom">
-            <div class="portrait-frame"></div>
-            <div class="portrait-slideshow">
-              <img src="assets/images/DSC03060.webp" class="portrait-slide traditional" alt="Yogi Sahat Maruli Simanjuntak dengan busana adat" />
-              <img src="assets/images/groom_beach.webp" class="portrait-slide beach" alt="Yogi Sahat Maruli Simanjuntak di pantai" />
-            </div>
-            <div class="vertical-title"><i>The</i> GROOM</div>
-            <div class="portrait-copy">
-              <h3 class="portrait-name"><span class="script-label">Yogi</span><span class="full-name">Sahat Maruli Simanjuntak, Ph.D</span></h3>
-              <p>Putra dari Bapak W. Simanjuntak dan Ibu T. Nainggolan</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    if (empty && !localItems.length) {
+      empty.hidden = false;
+      empty.textContent = 'Wishes could not be loaded. Please try again later.';
+    }
+  }
+}
 
-    <section class="countdown luxe-section countdown-luxe">
-      <div class="section-inner center reveal">
-        <span class="micro-label">COUNTING DOWN TO FOREVER</span>
-        <h2 class="countdown-heading"><i>Save</i> the Date</h2>
-        <div class="timer" id="timer">
-          <div><strong id="days">--</strong><span>Hari</span></div>
-          <div><strong id="hours">--</strong><span>Jam</span></div>
-          <div><strong id="minutes">--</strong><span>Menit</span></div>
-          <div><strong id="seconds">--</strong><span>Detik</span></div>
-        </div>
-        <p class="countdown-date">MONDAY · 28 DECEMBER · 2026</p>
-      </div>
-    </section>
+async function migrateOldLocalGuestbook() {
+  const migrationKey = `${guestbookKey}MigratedToSupabaseV1`;
+  if (localStorage.getItem(migrationKey) === '1') return;
 
-    <section class="events luxe-section events-luxe">
-      <div class="section-inner reveal">
-        <header class="section-heading editorial-heading">
-          <span class="micro-label">THE CELEBRATION</span>
-          <h2><i>Wedding</i> Schedule</h2>
-        </header>
+  const oldItems = loadLocalGuestbook();
+  if (!oldItems.length) {
+    localStorage.setItem(migrationKey, '1');
+    return;
+  }
 
-        <div class="events-stack">
-          <article class="event-combined event-combined-refined">
-            <div class="event-hero-image event-hero-image-original">
-              <img src="assets/images/DSC02789.webp" alt="Yogi dan Dea mengenakan busana adat" />
-            </div>
+  try {
+    for (const item of oldItems) {
+      await saveGuestbookOnline({
+        name: item.name || 'Guest',
+        attendance: item.attendance || 'Not specified',
+        persons: item.persons || '',
+        message: item.message || 'With love and best wishes.'
+      });
+    }
 
-            <div class="event-shared-date" aria-label="Tanggal acara">
-              <span>MONDAY</span>
-              <strong>28 DECEMBER 2026</strong>
-            </div>
+    localStorage.setItem(migrationKey, '1');
+    await renderGuestbook();
+  } catch (err) {
+    console.error('Could not migrate old local wishes:', err);
+  }
+}
 
-            <div class="event-dual-grid">
-              <div class="event-section-block compact">
-                <p class="micro-label">HOLY MATRIMONY</p>
-                <h3>10.00 AM – 12.00 PM</h3>
-                <p>HKBP Perkembangan Sidikalang III</p>
-                <a href="https://www.google.com/maps/search/?api=1&query=HKBP%20Perkembangan%20Sidikalang%20III" target="_blank" rel="noopener" class="lux-btn small">⌖ Google Maps</a>
-              </div>
+const rsvpForm = $('#rsvpForm');
+const liveWishPreview = $('#liveWishPreview');
+const liveWishAuthor = $('#liveWishAuthor');
 
-              <div class="event-section-block compact">
-                <p class="micro-label">RECEPTION</p>
-                <h3>12.00 PM until end</h3>
-                <p>Sopo Godang HKBP 1 Sidikalang</p>
-                <a href="https://www.google.com/maps/search/?api=1&query=Sopo%20Godang%20HKBP%201%20Sidikalang" target="_blank" rel="noopener" class="lux-btn small">⌖ Google Maps</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+if (rsvpForm) {
+  const syncLivePreview = () => {
+    const name = rsvpForm.elements.name?.value.trim();
+    const message = rsvpForm.elements.message?.value.trim();
+    if (liveWishPreview) liveWishPreview.textContent = message || 'Your message will appear here as you type.';
+    if (liveWishAuthor) liveWishAuthor.textContent = `— ${name || 'Your Name'}`;
+  };
 
-    <section class="statement luxe-section">
-      <div class="statement-frame"></div>
-      <div class="section-inner center reveal">
-        <span class="micro-label">WITH LOVE & GRATITUDE</span>
-        <h2>How fortunate we are to have you in our lives.</h2>
-        <p>
-          It would mean so much to us to celebrate this special day
-          with the people who have been part of our journey.
-        </p>
-        <div class="gold-rule"><span></span><b>✦</b><span></span></div>
-      </div>
-    </section>
+  rsvpForm.addEventListener('input', syncLivePreview);
 
-    <section class="rsvp luxe-section rsvp-luxe">
-      <div class="section-inner reveal">
-        <div class="rsvp-panel">
-          <div class="rsvp-intro">
-            <span class="micro-label">KINDLY RESPOND</span>
-            <h2><i>RSVP</i> & Wishes</h2>
-            <p>Please confirm your attendance and leave a message for us.</p>
-          </div>
-          <form id="rsvpForm" class="rsvp-form">
-            <label>Name<input required name="name" placeholder="Your name"></label>
-            <label>Confirmation of Attendance<select required name="attendance"><option value="">— Select —</option><option>Attending</option><option>Unable to attend</option></select></label>
-            <label>Number of Person(s)<select name="persons"><option value="">— Select —</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-            <label class="full">Wishes / Message<textarea name="message" rows="5" placeholder="Write your wishes for us..."></textarea></label>
-            <button class="lux-btn full-btn" type="submit">Send Confirmation</button>
-          </form>
-          <p id="formMessage" class="center muted"></p>
-        </div>
-      </div>
-    </section>
+  rsvpForm.addEventListener('submit', async e => {
+    e.preventDefault();
 
-    <section class="guestbook luxe-section guestbook-luxe">
-      <div class="section-inner reveal">
-        <header class="section-heading editorial-heading">
-          <span class="micro-label">WORDS FROM OUR LOVED ONES</span>
-          <h2><i>Wishes</i> & Messages</h2>
-          <p>Your kind words become part of our celebration.</p>
-        </header>
-        <div class="guestbook-layout">
-          <div class="guestbook-preview">
-            <span class="micro-label">LIVE PREVIEW</span>
-            <blockquote id="liveWishPreview">Your message will appear here as you type.</blockquote>
-            <div class="preview-author" id="liveWishAuthor">— Your Name</div>
-          </div>
-          <div class="guestbook-list-wrap" id="guestbookListWrap">
-            <div id="guestbookList" class="guestbook-list" aria-live="polite"></div>
-            <p id="guestbookEmpty" class="guestbook-empty">No wishes yet. Be the first to leave a message.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    const submitButton = rsvpForm.querySelector('[type="submit"]');
+    const formMessage = $('#formMessage');
+    const data = new FormData(rsvpForm);
 
-        <section class="gallery luxe-section gallery-luxe">
-      <div class="section-inner reveal">
-        <header class="section-heading editorial-heading">
-          <span class="micro-label">MEMORIES IN FRAME</span>
-          <h2><i>Our</i> Gallery</h2>
-          <p>From the grace of our traditional portraits to the quiet moments by the sea, each frame holds a piece of our story—memories of where we come from, and the journey we continue together.</p>
-        </header>
+    const item = {
+      name: data.get('name')?.trim() || 'Guest',
+      attendance: data.get('attendance') || 'Not specified',
+      persons: data.get('persons') || '',
+      message: data.get('message')?.trim() || 'With love and best wishes.'
+    };
 
-        <div class="gallery-collection">
-          <div class="gallery-group">
-            <div class="gallery-group-head">
-              <span class="gallery-group-kicker">PART I</span>
-              <h3>Traditional Portraits</h3>
-            </div>
-            <div class="gallery-grid gallery-grid-traditional">
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC02825.webp" alt="Yogi dan Dea mengenakan pakaian adat" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC02794.webp" alt="Yogi dan Dea dalam sesi foto studio dengan pakaian adat" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC03034.webp" alt="Dea mengenakan pakaian adat" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC03060.webp" alt="Yogi mengenakan pakaian adat" />
-              </figure>
-            </div>
-          </div>
+    if (submitButton) submitButton.disabled = true;
+    if (formMessage) formMessage.textContent = 'Sending your RSVP and wishes...';
 
-          <div class="gallery-group">
-            <div class="gallery-group-head">
-              <span class="gallery-group-kicker">PART II</span>
-              <h3>Seaside Memories</h3>
-            </div>
+    try {
+      await saveGuestbookOnline(item);
 
-            <figure class="gallery-hero-card" tabindex="0">
-              <img src="assets/images/sunset-beach-wide.webp" alt="Yogi dan Dea di tepi pantai saat matahari terbenam" />
-            </figure>
+      if (formMessage) {
+        formMessage.textContent = `Thank you, ${item.name}. Your RSVP and wishes have been added to this guestbook.`;
+      }
 
-            <div class="gallery-grid gallery-grid-beach">
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04285.webp" alt="Yogi dan Dea saling menatap dekat di pantai" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04467.webp" alt="Yogi berjalan di tepi pantai" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04526.webp" alt="Dea berjalan di tepi pantai" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04677.webp" alt="Yogi dan Dea berjalan bersama di pantai" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04659.webp" alt="Yogi dan Dea berjalan di pantai" />
-              </figure>
-              <figure class="gallery-card" tabindex="0">
-                <img src="assets/images/DSC04710.webp" alt="Yogi dan Dea di pantai saat matahari terbenam" />
-              </figure>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      rsvpForm.reset();
+      syncLivePreview();
+      await renderGuestbook();
+      document.querySelector('.guestbook')?.scrollIntoView({ behavior:'smooth', block:'start' });
+    } catch (err) {
+      console.error(err);
+      if (formMessage) {
+        formMessage.textContent = 'Sorry, your message could not be saved. Please try again.';
+      }
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
 
-    <section class="closing luxe-section closing-luxe">
-      <div class="closing-overlay"></div>
-      <div class="section-inner center reveal">
-        <span class="micro-label">THANK YOU</span>
-        <h2>Your presence is our greatest gift.</h2>
-        <p>We express our gratitude for your presence and blessings</p>
-      </div>
-    </section>
-  </main>
+renderGuestbook().then(migrateOldLocalGuestbook);
 
-  <div class="gallery-lightbox" id="galleryLightbox" aria-hidden="true">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Tutup foto">×</button>
-    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Foto sebelumnya">‹</button>
-    <div class="lightbox-stage" id="lightboxStage">
-      <div class="lightbox-image-wrap" id="lightboxImageWrap">
-        <img id="lightboxImage" src="" alt="Preview foto galeri" draggable="false" />
-      </div>
-      <div class="lightbox-counter" id="lightboxCounter" aria-live="polite">1 / 1</div>
-      <div class="lightbox-zoom-controls" aria-label="Kontrol zoom foto">
-        <button type="button" id="lightboxZoomOut" aria-label="Perkecil foto">−</button>
-        <button type="button" id="lightboxZoomReset" aria-label="Reset zoom">100%</button>
-        <button type="button" id="lightboxZoomIn" aria-label="Perbesar foto">+</button>
-      </div>
-    </div>
-    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Foto berikutnya">›</button>
-  </div>
+soundBtn.addEventListener('click', async () => {
+  if (music.paused) {
+    await playMusic();
+  } else {
+    music.pause();
+    setSoundButton(false);
+  }
+});
 
-  <script src="script.js"></script>
-</body>
-</html>
+music.addEventListener('play', () => setSoundButton(true));
+music.addEventListener('pause', () => setSoundButton(false));
 
+
+// V34: keep both the scrolling background video and the opening video
+// within the first 00:00-01:00 of the source, but give each one
+// a different starting point so the scenes do not look exactly the same.
+const VIDEO_SEGMENT_START = 0;
+const VIDEO_SEGMENT_END = 60;
+const STORY_VIDEO_START = 12;
+const OPENING_VIDEO_START = 0;
+
+const clampVideoStart = (video, desiredStart) => {
+  if (!video) return;
+  const safeStart = Math.min(Math.max(desiredStart, VIDEO_SEGMENT_START), VIDEO_SEGMENT_END - 0.25);
+  video.currentTime = safeStart;
+};
+
+const bindSegmentLoop = (video, segmentStart, segmentEnd) => {
+  if (!video) return;
+
+  const playFromSegment = () => {
+    if (!Number.isFinite(video.duration) || video.duration <= segmentStart) return;
+    if (video.currentTime < segmentStart || video.currentTime >= segmentEnd) {
+      clampVideoStart(video, segmentStart);
+    }
+    video.play().catch(() => {});
+  };
+
+  video.addEventListener('loadedmetadata', () => {
+    clampVideoStart(video, segmentStart);
+  });
+
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime >= segmentEnd) {
+      clampVideoStart(video, segmentStart);
+      video.play().catch(() => {});
+    }
+  });
+
+  return playFromSegment;
+};
+
+// Background video while scrolling.
+const storyVideo = document.getElementById('storyVideo');
+const startStoryVideo = bindSegmentLoop(storyVideo, STORY_VIDEO_START, VIDEO_SEGMENT_END);
+
+const openBtnV7 = document.getElementById('openInvitation');
+if (openBtnV7 && startStoryVideo) openBtnV7.addEventListener('click', startStoryVideo);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (storyVideo && !document.getElementById('cover')?.classList.contains('opened')) return;
+  startStoryVideo?.();
+});
+
+// Opening landscape video after "Open Invitation" is pressed.
+const openingVideoV12 = document.getElementById('openingVideo');
+const playOpeningSegmentV12 = bindSegmentLoop(openingVideoV12, OPENING_VIDEO_START, VIDEO_SEGMENT_END);
+
+const openInvitationV12 = document.getElementById('openInvitation');
+if (openInvitationV12 && playOpeningSegmentV12) {
+  openInvitationV12.addEventListener('click', playOpeningSegmentV12);
+}
+
+// V22: fullscreen gallery carousel with no-crop display, swipe navigation and zoom.
+const galleryLightbox = document.getElementById('galleryLightbox');
+const lightboxImage = document.getElementById('lightboxImage');
+const lightboxClose = document.getElementById('lightboxClose');
+const lightboxPrev = document.getElementById('lightboxPrev');
+const lightboxNext = document.getElementById('lightboxNext');
+const lightboxStage = document.getElementById('lightboxStage');
+const lightboxImageWrap = document.getElementById('lightboxImageWrap');
+const lightboxCounter = document.getElementById('lightboxCounter');
+const lightboxZoomIn = document.getElementById('lightboxZoomIn');
+const lightboxZoomOut = document.getElementById('lightboxZoomOut');
+const lightboxZoomReset = document.getElementById('lightboxZoomReset');
+const galleryItems = Array.from(document.querySelectorAll('.gallery-card, .gallery-hero-card'));
+const galleryImages = galleryItems.map(item => item.querySelector('img')).filter(Boolean);
+
+let currentGalleryIndex = 0;
+let wheelLocked = false;
+let galleryScale = 1;
+let galleryOffsetX = 0;
+let galleryOffsetY = 0;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragBaseX = 0;
+let dragBaseY = 0;
+let isDraggingGallery = false;
+const activePointers = new Map();
+let pinchStartDistance = 0;
+let pinchStartScale = 1;
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function updateZoomUI() {
+  if (!lightboxImage || !lightboxImageWrap) return;
+  galleryScale = clamp(galleryScale, 1, 4);
+  if (galleryScale === 1) {
+    galleryOffsetX = 0;
+    galleryOffsetY = 0;
+  }
+  lightboxImage.style.transform = `translate3d(${galleryOffsetX}px, ${galleryOffsetY}px, 0) scale(${galleryScale})`;
+  lightboxImageWrap.classList.toggle('zoomed', galleryScale > 1.001);
+  if (lightboxZoomReset) lightboxZoomReset.textContent = `${Math.round(galleryScale * 100)}%`;
+}
+
+function resetGalleryZoom() {
+  galleryScale = 1;
+  galleryOffsetX = 0;
+  galleryOffsetY = 0;
+  updateZoomUI();
+}
+
+function setGalleryZoom(nextScale) {
+  galleryScale = clamp(nextScale, 1, 4);
+  updateZoomUI();
+}
+
+function updateLightboxImage(index, direction = 0) {
+  if (!galleryLightbox || !lightboxImage || !galleryImages.length) return;
+  currentGalleryIndex = (index + galleryImages.length) % galleryImages.length;
+  const sourceImage = galleryImages[currentGalleryIndex];
+  resetGalleryZoom();
+  lightboxImage.src = sourceImage.currentSrc || sourceImage.src;
+  lightboxImage.alt = sourceImage.alt || 'Preview foto galeri';
+  if (lightboxCounter) lightboxCounter.textContent = `${currentGalleryIndex + 1} / ${galleryImages.length}`;
+  lightboxImage.style.opacity = direction ? '0.35' : '1';
+  lightboxImage.style.transition = 'opacity .18s ease, transform .18s ease';
+  requestAnimationFrame(() => {
+    lightboxImage.style.opacity = '1';
+  });
+}
+
+function showNextGalleryImage() {
+  updateLightboxImage(currentGalleryIndex + 1, -1);
+}
+
+function showPreviousGalleryImage() {
+  updateLightboxImage(currentGalleryIndex - 1, 1);
+}
+
+function openGalleryLightbox(sourceImage) {
+  if (!galleryLightbox || !lightboxImage || !sourceImage) return;
+  currentGalleryIndex = Math.max(0, galleryImages.indexOf(sourceImage));
+  updateLightboxImage(currentGalleryIndex);
+  galleryLightbox.classList.add('open');
+  galleryLightbox.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('lightbox-open');
+}
+
+function closeGalleryLightbox() {
+  if (!galleryLightbox || !lightboxImage) return;
+  galleryLightbox.classList.remove('open');
+  galleryLightbox.setAttribute('aria-hidden', 'true');
+  lightboxImage.src = '';
+  document.body.classList.remove('lightbox-open');
+  activePointers.clear();
+  isDraggingGallery = false;
+  resetGalleryZoom();
+}
+
+galleryItems.forEach(item => {
+  const image = item.querySelector('img');
+  if (!image) return;
+  item.addEventListener('click', () => openGalleryLightbox(image));
+  item.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openGalleryLightbox(image);
+    }
+  });
+});
+
+if (lightboxClose) lightboxClose.addEventListener('click', closeGalleryLightbox);
+if (lightboxPrev) lightboxPrev.addEventListener('click', event => {
+  event.stopPropagation();
+  showPreviousGalleryImage();
+});
+if (lightboxNext) lightboxNext.addEventListener('click', event => {
+  event.stopPropagation();
+  showNextGalleryImage();
+});
+if (lightboxZoomIn) lightboxZoomIn.addEventListener('click', event => {
+  event.stopPropagation();
+  setGalleryZoom(galleryScale + 0.5);
+});
+if (lightboxZoomOut) lightboxZoomOut.addEventListener('click', event => {
+  event.stopPropagation();
+  setGalleryZoom(galleryScale - 0.5);
+});
+if (lightboxZoomReset) lightboxZoomReset.addEventListener('click', event => {
+  event.stopPropagation();
+  resetGalleryZoom();
+});
+
+if (lightboxImageWrap) {
+  lightboxImageWrap.addEventListener('dblclick', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    setGalleryZoom(galleryScale > 1 ? 1 : 2);
+  });
+}
+
+if (galleryLightbox) {
+  galleryLightbox.addEventListener('click', event => {
+    if (event.target === galleryLightbox) closeGalleryLightbox();
+  });
+
+  galleryLightbox.addEventListener('wheel', event => {
+    if (!galleryLightbox.classList.contains('open')) return;
+    event.preventDefault();
+
+    // While zoomed (or with Ctrl/Command), the wheel controls zoom.
+    if (galleryScale > 1 || event.ctrlKey || event.metaKey) {
+      setGalleryZoom(galleryScale + (event.deltaY < 0 ? 0.25 : -0.25));
+      return;
+    }
+
+    // At 100%, normal wheel/trackpad movement changes photos.
+    if (wheelLocked) return;
+    if (Math.abs(event.deltaY) < 18 && Math.abs(event.deltaX) < 18) return;
+    wheelLocked = true;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+      event.deltaX > 0 ? showNextGalleryImage() : showPreviousGalleryImage();
+    } else {
+      event.deltaY > 0 ? showNextGalleryImage() : showPreviousGalleryImage();
+    }
+    setTimeout(() => { wheelLocked = false; }, 320);
+  }, {passive:false});
+}
+
+function pointerDistance() {
+  const pts = Array.from(activePointers.values());
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+}
+
+if (lightboxStage) {
+  lightboxStage.addEventListener('pointerdown', event => {
+    if (!galleryLightbox?.classList.contains('open')) return;
+    activePointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+    try { lightboxStage.setPointerCapture(event.pointerId); } catch (_) {}
+
+    if (activePointers.size === 2) {
+      pinchStartDistance = pointerDistance();
+      pinchStartScale = galleryScale;
+      isDraggingGallery = false;
+      return;
+    }
+
+    if (activePointers.size === 1) {
+      isDraggingGallery = true;
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      dragBaseX = galleryOffsetX;
+      dragBaseY = galleryOffsetY;
+      lightboxStage.classList.add('dragging');
+      lightboxImageWrap?.classList.add('dragging');
+    }
+  });
+
+  lightboxStage.addEventListener('pointermove', event => {
+    if (!activePointers.has(event.pointerId)) return;
+    activePointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+
+    if (activePointers.size >= 2) {
+      const distance = pointerDistance();
+      if (pinchStartDistance > 0) {
+        galleryScale = clamp(pinchStartScale * (distance / pinchStartDistance), 1, 4);
+        updateZoomUI();
+      }
+      return;
+    }
+
+    if (!isDraggingGallery) return;
+    const dx = event.clientX - dragStartX;
+    const dy = event.clientY - dragStartY;
+
+    if (galleryScale > 1) {
+      galleryOffsetX = dragBaseX + dx;
+      galleryOffsetY = dragBaseY + dy;
+      updateZoomUI();
+    } else if (Math.abs(dx) > Math.abs(dy)) {
+      lightboxImage.style.transform = `translate3d(${dx}px, 0, 0) scale(1)`;
+      lightboxImage.style.opacity = String(Math.max(.45, 1 - Math.abs(dx) / 700));
+    }
+  });
+
+  const finishPointer = event => {
+    const point = activePointers.get(event.pointerId);
+    activePointers.delete(event.pointerId);
+    try { lightboxStage.releasePointerCapture(event.pointerId); } catch (_) {}
+
+    if (activePointers.size < 2) {
+      pinchStartDistance = 0;
+      pinchStartScale = galleryScale;
+    }
+
+    if (!isDraggingGallery) return;
+    const dx = point ? point.x - dragStartX : 0;
+    isDraggingGallery = false;
+    lightboxStage.classList.remove('dragging');
+    lightboxImageWrap?.classList.remove('dragging');
+
+    if (galleryScale <= 1) {
+      lightboxImage.style.transform = 'translate3d(0,0,0) scale(1)';
+      lightboxImage.style.opacity = '1';
+      if (Math.abs(dx) > 70) {
+        dx < 0 ? showNextGalleryImage() : showPreviousGalleryImage();
+      }
+    }
+  };
+
+  lightboxStage.addEventListener('pointerup', finishPointer);
+  lightboxStage.addEventListener('pointercancel', finishPointer);
+}
+
+document.addEventListener('keydown', event => {
+  if (!galleryLightbox?.classList.contains('open')) return;
+  if (event.key === 'Escape') closeGalleryLightbox();
+  if (event.key === '+' || event.key === '=') setGalleryZoom(galleryScale + 0.5);
+  if (event.key === '-' || event.key === '_') setGalleryZoom(galleryScale - 0.5);
+  if (event.key === '0') resetGalleryZoom();
+  if (galleryScale === 1) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') showNextGalleryImage();
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') showPreviousGalleryImage();
+  }
+});
+
+// V20: reveal static invitation text word-by-word as it enters the viewport.
+// Each text block finishes quickly, so the effect feels cinematic rather than typewriter-like.
+(function initScrollWordReveal(){
+  const mainInvitation = document.getElementById('invitation');
+  if (!mainInvitation || !('IntersectionObserver' in window)) return;
+
+  const targets = mainInvitation.querySelectorAll(
+    'h2, h3, p, blockquote, .micro-label, .portrait-name, .gallery-group-kicker, .preview-author'
+  );
+
+  const excludedAncestor = '.rsvp-form, .guestbook-list, .timer, .gallery-lightbox';
+
+  function prepareElement(element){
+    if (!element || element.closest(excludedAncestor) || element.dataset.wordRevealReady === 'true') return;
+
+    const walker = document.createTreeWalker(
+      element,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node){
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent || parent.closest('script, style, button, input, textarea, select, option')) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      }
+    );
+
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    if (!textNodes.length) return;
+
+    const wordCount = textNodes.reduce((count,node) => {
+      return count + (node.nodeValue.match(/\S+/g) || []).length;
+    },0);
+    if (!wordCount) return;
+
+    // Spread all words over at most 620ms, regardless of paragraph length.
+    const totalStagger = Math.min(620, Math.max(160, wordCount * 22));
+    const step = wordCount > 1 ? totalStagger / (wordCount - 1) : 0;
+    let wordIndex = 0;
+
+    textNodes.forEach(node => {
+      const fragment = document.createDocumentFragment();
+      const parts = node.nodeValue.split(/(\s+)/);
+
+      parts.forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) {
+          fragment.appendChild(document.createTextNode(part));
+          return;
+        }
+
+        const span = document.createElement('span');
+        span.className = 'reveal-word';
+        span.style.setProperty('--word-delay', `${Math.round(wordIndex * step)}ms`);
+        span.textContent = part;
+        fragment.appendChild(span);
+        wordIndex += 1;
+      });
+
+      node.parentNode.replaceChild(fragment,node);
+    });
+
+    element.classList.add('word-reveal');
+    element.dataset.wordRevealReady = 'true';
+  }
+
+  targets.forEach(prepareElement);
+  document.documentElement.classList.add('word-reveal-ready');
+
+  const textObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('words-visible');
+      textObserver.unobserve(entry.target);
+    });
+  }, {
+    threshold:0.14,
+    rootMargin:'0px 0px -7% 0px'
+  });
+
+  mainInvitation.querySelectorAll('.word-reveal').forEach(element => textObserver.observe(element));
+})();
