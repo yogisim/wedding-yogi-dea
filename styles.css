@@ -1469,3 +1469,27 @@ body.lightbox-open{overflow:hidden}
     margin-bottom:clamp(24px,4.5vh,54px);
   }
 }
+
+/* V36: final cover vertical balance tuning */
+.cover-heading-group{
+  margin-top:clamp(16px,3.2vh,46px);
+}
+.cover-date{
+  font-size:clamp(12px,1.35vw,15px);
+}
+.cover-guest-group{
+  margin-bottom:clamp(18px,3.4vh,40px);
+}
+
+@media (max-width:620px){
+  .cover-heading-group{
+    margin-top:30px;
+  }
+  .cover-date{
+    font-size:12px;
+    letter-spacing:.22em;
+  }
+  .cover-guest-group{
+    margin-bottom:20px;
+  }
+}
