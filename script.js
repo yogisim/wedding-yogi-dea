@@ -86,10 +86,35 @@ function sentenceCase(value) {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
 }
 
+function titleCaseName(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
+function getInitials(value) {
+  const name = String(value ?? '')
+    .trim()
+    .replace(/\s+/g, '');
+
+  return (name.slice(0, 2) || 'GU').toUpperCase();
+}
+
 function formatAttendance(attendance, persons) {
   const status = sentenceCase(attendance || 'Not specified');
   const count = String(persons ?? '').trim();
-  return count ? `${status} (${count})` : status;
+  return count && count !== '0' ? `${status} (${count})` : status;
+}
+
+function getAttendanceClass(attendance) {
+  const status = String(attendance ?? '').trim().toLowerCase();
+  if (status.includes('unable') || status.includes('not attending') || status.includes('decline')) return 'is-unable';
+  if (status.includes('attending')) return 'is-attending';
+  return 'is-neutral';
 }
 
 function drawGuestbook(items) {
@@ -97,15 +122,27 @@ function drawGuestbook(items) {
   const empty = $('#guestbookEmpty');
   if (!list || !empty) return;
 
-  list.innerHTML = items.map(item => `
-    <article class="guest-message">
-      <div class="guest-message-quote">“${escapeHtml(item.message)}”</div>
-      <div class="guest-message-meta">
-        <strong>${escapeHtml(sentenceCase(item.name))}</strong>
-        <span>· ${escapeHtml(formatAttendance(item.attendance, item.persons))}</span>
-      </div>
-    </article>
-  `).join('');
+  list.innerHTML = items.map(item => {
+    const guestName = titleCaseName(item.name) || 'Guest';
+    const guestMessage = String(item.message ?? '').trim() || 'With love and best wishes.';
+    const attendanceLabel = formatAttendance(item.attendance, item.persons);
+    const attendanceClass = getAttendanceClass(item.attendance);
+
+    return `
+      <article class="guest-message">
+        <div class="guest-message-top">
+          <div class="guest-avatar">${escapeHtml(getInitials(guestName))}</div>
+          <div class="guest-message-body">
+            <div class="guest-message-header">
+              <strong class="guest-message-name">${escapeHtml(guestName)}</strong>
+              <span class="guest-message-status ${attendanceClass}">${escapeHtml(attendanceLabel)}</span>
+            </div>
+            <div class="guest-message-quote">${escapeHtml(guestMessage)}</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
 
   empty.hidden = items.length > 0;
   requestAnimationFrame(updateGuestbookScrollButtons);
