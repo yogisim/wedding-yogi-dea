@@ -81,6 +81,17 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+function sentenceCase(value) {
+  const text = String(value ?? '').trim().toLowerCase();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+}
+
+function formatAttendance(attendance, persons) {
+  const status = sentenceCase(attendance || 'Not specified');
+  const count = String(persons ?? '').trim();
+  return count ? `${status} (${count})` : status;
+}
+
 function drawGuestbook(items) {
   const list = $('#guestbookList');
   const empty = $('#guestbookEmpty');
@@ -90,18 +101,18 @@ function drawGuestbook(items) {
     <article class="guest-message">
       <div class="guest-message-quote">“${escapeHtml(item.message)}”</div>
       <div class="guest-message-meta">
-        <strong>${escapeHtml(item.name)}</strong>
-        <span>${escapeHtml(item.attendance)}${item.persons ? ` · ${escapeHtml(item.persons)} person(s)` : ''}</span>
+        <strong>${escapeHtml(sentenceCase(item.name))}</strong>
+        <span>· ${escapeHtml(formatAttendance(item.attendance, item.persons))}</span>
       </div>
     </article>
   `).join('');
 
   empty.hidden = items.length > 0;
+  requestAnimationFrame(updateGuestbookScrollButtons);
 }
-
 async function loadGuestbookOnline() {
   const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,name,attendance,persons,message,created_at&order=created_at.desc&limit=30`,
+    `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=id,name,attendance,persons,message,created_at&order=created_at.desc`,
     { headers: supabaseHeaders() }
   );
 
@@ -238,6 +249,37 @@ if (rsvpForm) {
     }
   });
 }
+
+const guestbookList = $('#guestbookList');
+const guestbookScrollUp = $('#guestbookScrollUp');
+const guestbookScrollDown = $('#guestbookScrollDown');
+
+function updateGuestbookScrollButtons() {
+  if (!guestbookList) return;
+  const maxScroll = Math.max(0, guestbookList.scrollHeight - guestbookList.clientHeight);
+  const hasOverflow = maxScroll > 4;
+
+  if (guestbookScrollUp) {
+    guestbookScrollUp.hidden = !hasOverflow;
+    guestbookScrollUp.disabled = !hasOverflow || guestbookList.scrollTop <= 4;
+  }
+
+  if (guestbookScrollDown) {
+    guestbookScrollDown.hidden = !hasOverflow;
+    guestbookScrollDown.disabled = !hasOverflow || guestbookList.scrollTop >= maxScroll - 4;
+  }
+}
+
+function scrollGuestbook(direction) {
+  if (!guestbookList) return;
+  const amount = Math.max(180, guestbookList.clientHeight * 0.82);
+  guestbookList.scrollBy({ top: direction * amount, behavior: 'smooth' });
+}
+
+if (guestbookScrollUp) guestbookScrollUp.addEventListener('click', () => scrollGuestbook(-1));
+if (guestbookScrollDown) guestbookScrollDown.addEventListener('click', () => scrollGuestbook(1));
+if (guestbookList) guestbookList.addEventListener('scroll', updateGuestbookScrollButtons, { passive:true });
+window.addEventListener('resize', updateGuestbookScrollButtons);
 
 renderGuestbook().then(migrateOldLocalGuestbook);
 
