@@ -2024,3 +2024,89 @@ body.lightbox-open{overflow:hidden}
     padding:11px 12px;
   }
 }
+
+
+/* V48: unified "A Wish From You" panel */
+.guestbook-layout-unified{
+  display:block;
+  max-width:880px;
+  margin:0 auto;
+}
+
+.guestbook-unified-panel{
+  position:relative;
+  padding:28px;
+  border:1px solid rgba(225,201,157,.20);
+  background:rgba(19,11,10,.56);
+  backdrop-filter:blur(12px);
+  box-shadow:0 24px 60px rgba(0,0,0,.22);
+}
+
+.guestbook-unified-panel:before{
+  content:"";
+  position:absolute;
+  inset:10px;
+  border:1px solid rgba(199,166,107,.10);
+  pointer-events:none;
+}
+
+.guestbook-unified-head{
+  position:relative;
+  z-index:2;
+  margin:2px 0 18px;
+  padding:0 4px;
+}
+
+.guestbook-unified-head .micro-label{
+  font-size:10px;
+  letter-spacing:.30em;
+}
+
+.live-wish-card{
+  position:relative;
+  z-index:2;
+  margin:0 54px 16px 0;
+  border-color:rgba(225,201,157,.26);
+  background:linear-gradient(180deg,rgba(199,166,107,.08),rgba(255,255,255,.035));
+}
+
+.live-wish-card[hidden]{display:none !important}
+
+.guestbook-unified-panel .guestbook-list-wrap{
+  border:0;
+  box-shadow:none;
+  background:transparent;
+  backdrop-filter:none;
+  padding:0 48px 0 0;
+  height:430px;
+}
+
+.guestbook-unified-panel .guestbook-list-wrap:before{display:none}
+
+.guestbook-unified-panel .guestbook-scroll-controls{
+  right:0;
+}
+
+@media(max-width:620px){
+  .guestbook-layout-unified{
+    width:100%;
+  }
+  .guestbook-unified-panel{
+    padding:18px 14px;
+  }
+  .guestbook-unified-head{
+    margin-bottom:14px;
+    padding-left:4px;
+  }
+  .guestbook-unified-head .micro-label{
+    font-size:9px;
+    letter-spacing:.24em;
+  }
+  .live-wish-card{
+    margin:0 38px 12px 0;
+  }
+  .guestbook-unified-panel .guestbook-list-wrap{
+    height:372px;
+    padding-right:38px;
+  }
+}
