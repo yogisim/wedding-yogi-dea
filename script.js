@@ -83,8 +83,8 @@ function escapeHtml(value) {
 
 function drawGuestbook(items) {
   const list = $('#guestbookList');
-  const wrap = $('#guestbookListWrap');
-  if (!list || !wrap) return;
+  const empty = $('#guestbookEmpty');
+  if (!list || !empty) return;
 
   list.innerHTML = items.map(item => `
     <article class="guest-message">
@@ -96,8 +96,7 @@ function drawGuestbook(items) {
     </article>
   `).join('');
 
-  // Keep the right-hand wishes panel completely hidden until there is at least one wish.
-  wrap.hidden = items.length === 0;
+  empty.hidden = items.length > 0;
 }
 
 async function loadGuestbookOnline() {
@@ -133,12 +132,30 @@ async function saveGuestbookOnline(item) {
 }
 
 async function renderGuestbook() {
+  const empty = $('#guestbookEmpty');
+
   try {
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = 'Loading wishes...';
+    }
+
     const items = await loadGuestbookOnline();
     drawGuestbook(items);
+
+    if (empty && !items.length) {
+      empty.textContent = 'No wishes yet. Be the first to leave a message.';
+    }
   } catch (err) {
     console.error(err);
-    drawGuestbook(loadLocalGuestbook());
+
+    const localItems = loadLocalGuestbook();
+    drawGuestbook(localItems);
+
+    if (empty && !localItems.length) {
+      empty.hidden = false;
+      empty.textContent = 'Wishes could not be loaded. Please try again later.';
+    }
   }
 }
 
@@ -237,46 +254,65 @@ music.addEventListener('play', () => setSoundButton(true));
 music.addEventListener('pause', () => setSoundButton(false));
 
 
-// V7: start slow-motion background video after the invitation is opened.
-const storyVideo = document.getElementById('storyVideo');
-const startStoryVideo = () => {
-  if (!storyVideo) return;
-  storyVideo.play().catch(() => {});
+// V34: keep both the scrolling background video and the opening video
+// within the first 00:00-01:00 of the source, but give each one
+// a different starting point so the scenes do not look exactly the same.
+const VIDEO_SEGMENT_START = 0;
+const VIDEO_SEGMENT_END = 60;
+const STORY_VIDEO_START = 12;
+const OPENING_VIDEO_START = 0;
+
+const clampVideoStart = (video, desiredStart) => {
+  if (!video) return;
+  const safeStart = Math.min(Math.max(desiredStart, VIDEO_SEGMENT_START), VIDEO_SEGMENT_END - 0.25);
+  video.currentTime = safeStart;
 };
-const openBtnV7 = document.getElementById('openInvitation');
-if (openBtnV7) openBtnV7.addEventListener('click', startStoryVideo);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && storyVideo && !document.getElementById('cover')?.classList.contains('opened')) return;
-  if (!document.hidden) startStoryVideo();
-});
 
+const bindSegmentLoop = (video, segmentStart, segmentEnd) => {
+  if (!video) return;
 
-
-// V12: the cover stays as a photo. The opening landscape video starts only after "Buka Undangan".
-const openingVideoV12 = document.getElementById('openingVideo');
-const OPENING_START_TIME_V12 = 0;
-const OPENING_END_TIME_V12 = 61;
-
-if (openingVideoV12) {
-  const playOpeningSegmentV12 = () => {
-    if (!Number.isFinite(openingVideoV12.duration) || openingVideoV12.duration < OPENING_START_TIME_V12) return;
-    openingVideoV12.currentTime = OPENING_START_TIME_V12;
-    openingVideoV12.play().catch(() => {});
+  const playFromSegment = () => {
+    if (!Number.isFinite(video.duration) || video.duration <= segmentStart) return;
+    if (video.currentTime < segmentStart || video.currentTime >= segmentEnd) {
+      clampVideoStart(video, segmentStart);
+    }
+    video.play().catch(() => {});
   };
 
-  openingVideoV12.addEventListener('loadedmetadata', () => {
-    openingVideoV12.currentTime = OPENING_START_TIME_V12;
+  video.addEventListener('loadedmetadata', () => {
+    clampVideoStart(video, segmentStart);
   });
 
-  openingVideoV12.addEventListener('timeupdate', () => {
-    if (openingVideoV12.currentTime >= OPENING_END_TIME_V12) {
-      openingVideoV12.currentTime = OPENING_START_TIME_V12;
-      openingVideoV12.play().catch(() => {});
+  video.addEventListener('timeupdate', () => {
+    if (video.currentTime >= segmentEnd) {
+      clampVideoStart(video, segmentStart);
+      video.play().catch(() => {});
     }
   });
 
-  const openInvitationV12 = document.getElementById('openInvitation');
-  if (openInvitationV12) openInvitationV12.addEventListener('click', playOpeningSegmentV12);
+  return playFromSegment;
+};
+
+// Background video while scrolling.
+const storyVideo = document.getElementById('storyVideo');
+const startStoryVideo = bindSegmentLoop(storyVideo, STORY_VIDEO_START, VIDEO_SEGMENT_END);
+
+const openBtnV7 = document.getElementById('openInvitation');
+if (openBtnV7 && startStoryVideo) openBtnV7.addEventListener('click', startStoryVideo);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (storyVideo && !document.getElementById('cover')?.classList.contains('opened')) return;
+  startStoryVideo?.();
+});
+
+// Opening landscape video after "Open Invitation" is pressed.
+const openingVideoV12 = document.getElementById('openingVideo');
+const playOpeningSegmentV12 = bindSegmentLoop(openingVideoV12, OPENING_VIDEO_START, VIDEO_SEGMENT_END);
+
+const openInvitationV12 = document.getElementById('openInvitation');
+if (openInvitationV12 && playOpeningSegmentV12) {
+  openInvitationV12.addEventListener('click', playOpeningSegmentV12);
 }
 
 // V22: fullscreen gallery carousel with no-crop display, swipe navigation and zoom.
